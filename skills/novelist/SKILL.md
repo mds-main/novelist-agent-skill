@@ -1,11 +1,11 @@
 ---
 name: novelist
-description: AI-powered novels, audiobooks and printed books for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), buy AI-narrated audiobooks, order physical printed copies shipped worldwide, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
+description: AI-powered novels, audiobooks and printed books for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), get a free new cover for a finished novel, buy AI-narrated audiobooks, order physical printed copies shipped worldwide, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
 ---
 
 # Novelist Agentic API
 
-Use this skill when a user asks an agent to browse Novelist books, buy a bookstore novel, generate a custom novel or the next book of a series, download an EPUB or PDF, buy an audiobook, order a printed copy of a book, check generation or shipping status, or review a book programmatically.
+Use this skill when a user asks an agent to browse Novelist books, buy a bookstore novel, generate a custom novel or the next book of a series, download an EPUB or PDF, give a finished novel a new cover, buy an audiobook, order a printed copy of a book, check generation or shipping status, or review a book programmatically.
 
 Public API base:
 
@@ -39,6 +39,7 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 - `SKILL.md`: core workflow and endpoint map.
 - `GENERATION.md`: generation options (tier, size, artwork style, format, language), dedications, character photos, cover direction, saga sequels, status polling and downloads.
 - `PRINT.md`: physical printed copies: quote, order, pay, track, refunds.
+- `COVER.md`: one free new cover for a finished novel: check, start, compare, keep one.
 - `AUDIOBOOK.md`: AI-narrated audiobooks: price, buy, narration status, download.
 - `PAYMENT.md`: x402 and prepaid-credit payment details, network constants and safety rules.
 - `package.json`: metadata for agents and catalog tooling.
@@ -58,6 +59,12 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 | POST | `/generate` | Generate a custom novel or saga sequel | x402 or credits |
 | GET | `/status/{request_id}` | Generation status, download links, `purchase_id` | Owner |
 | GET | `/download` | Signed file download (URL comes from status or purchase) | Signed URL |
+| POST | `/cover-photos` | Stage a cover photo | Free |
+| GET | `/books/{book_id}/cover-redo` | New cover: availability and progress | Free (API key, owner) |
+| POST | `/books/{book_id}/cover-redo` | Start the free new cover | Free (API key, owner) |
+| GET | `/books/{book_id}/cover-redo/{redo_id}/candidate.jpg` | The new cover, to compare | Free (API key, owner) |
+| GET | `/books/{book_id}/cover-redo/{redo_id}/original.jpg` | The current cover, to compare | Free (API key, owner) |
+| POST | `/books/{book_id}/cover-redo/{redo_id}/decision` | Keep the new cover or the current one | Free (API key, owner) |
 | POST | `/print/quote` | Live price for a printed copy | Free (owner) |
 | POST | `/print/orders` | Order a printed copy | x402 or credits |
 | GET | `/print/orders` | Your print orders | Owner |
@@ -172,6 +179,19 @@ GET /print/orders/{order_id}
 
 Read `PRINT.md` before ordering.
 
+### Give a finished novel a new cover
+
+A novel of the API key's account gets one free new cover, drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). It must be private, or World Class (public or private). The current cover stays until the user compares the two and keeps one; the other is deleted.
+
+```text
+GET /books/{book_id}/cover-redo
+POST /books/{book_id}/cover-redo
+GET /books/{book_id}/cover-redo/{redo_id}/candidate.jpg
+POST /books/{book_id}/cover-redo/{redo_id}/decision
+```
+
+API key only (`Authorization: Bearer <api_key>`); x402 wallets cannot use it. Always let the user choose. Read `COVER.md` before starting one.
+
 ### Buy an audiobook
 
 Any completed book the buyer can read (generated, bought, or public in the bookstore) can be narrated in its language.
@@ -207,6 +227,7 @@ A `tx_hash` is also accepted, but it is public on-chain, so it counts only toget
 - Send a unique `Idempotency-Key` for every paid prepaid-credit call, and reuse the same key only when retrying the same operation.
 - A shipping address is personal data. Use only an address the user explicitly gave for this order.
 - Do not poll faster than `poll_interval_seconds` when present.
+- Never choose between two covers for the user: the cover they do not keep is deleted permanently.
 - If generation fails, tell the user that deferred settlement or the credit reservation means the failed job is not charged.
 
 ## Public Constants
