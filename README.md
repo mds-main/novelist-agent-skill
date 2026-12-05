@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/mds-main/novelist-agent-skill)](https://skills.sh/mds-main/novelist-agent-skill)
 
-Public skill distribution for the Novelist Agentic API: browse and buy novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), give a finished novel a free new cover, buy AI-narrated audiobooks, order printed copies shipped worldwide, and review books.
+Public skill distribution for the Novelist Agentic API: browse and buy novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), give a finished novel a new cover (one free, then paid with credits), buy AI-narrated audiobooks, order printed copies shipped worldwide, and review books.
 
 Paid API operations support x402 USDC payments or API keys backed by prepaid credits. API-key usage requires signing up in the app first at [ainovelist.app](https://ainovelist.app), creating an API key in the dashboard, and adding prepaid credits.
 

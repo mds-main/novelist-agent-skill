@@ -1,6 +1,6 @@
 ---
 name: novelist
-description: AI-powered novels, audiobooks and printed books for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), get a free new cover for a finished novel, buy AI-narrated audiobooks, order physical printed copies shipped worldwide, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
+description: AI-powered novels, audiobooks and printed books for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), get a new cover for a finished novel (one free, then paid with credits), buy AI-narrated audiobooks, order physical printed copies shipped worldwide, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
 ---
 
 # Novelist Agentic API
@@ -39,7 +39,7 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 - `SKILL.md`: core workflow and endpoint map.
 - `GENERATION.md`: generation options (tier, size, artwork style, format, language), dedications, character photos, cover direction, saga sequels, status polling and downloads.
 - `PRINT.md`: physical printed copies: quote, order, pay, track, refunds.
-- `COVER.md`: one free new cover for a finished novel: check, start, compare, keep one.
+- `COVER.md`: a new cover for a finished novel (one free, then paid with credits): check, start, buy, compare, keep one.
 - `AUDIOBOOK.md`: AI-narrated audiobooks: price, buy, narration status, download.
 - `PAYMENT.md`: x402 and prepaid-credit payment details, network constants and safety rules.
 - `package.json`: metadata for agents and catalog tooling.
@@ -61,7 +61,7 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 | GET | `/download` | Signed file download (URL comes from status or purchase) | Signed URL |
 | POST | `/cover-photos` | Stage a cover photo | Free |
 | GET | `/books/{book_id}/cover-redo` | New cover: availability and progress | Free (API key, owner) |
-| POST | `/books/{book_id}/cover-redo` | Start the free new cover | Free (API key, owner) |
+| POST | `/books/{book_id}/cover-redo` | Start a new cover (`"payment": "credits"` buys one when needed) | Free, then `cover_redo.paid.price_eur` in credits (API key, owner) |
 | GET | `/books/{book_id}/cover-redo/{redo_id}/candidate.jpg` | The new cover, to compare | Free (API key, owner) |
 | GET | `/books/{book_id}/cover-redo/{redo_id}/original.jpg` | The current cover, to compare | Free (API key, owner) |
 | POST | `/books/{book_id}/cover-redo/{redo_id}/decision` | Keep the new cover or the current one | Free (API key, owner) |
@@ -181,7 +181,7 @@ Read `PRINT.md` before ordering.
 
 ### Give a finished novel a new cover
 
-A novel of the API key's account gets one free new cover, drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). It must be private, or World Class (public or private). The current cover stays until the user compares the two and keeps one; the other is deleted.
+A novel of the API key's account gets a new cover drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). Private and World Class (public or private) novels include one free; after it, and for public Pro novels from the start, more can be bought one at a time with prepaid credits (`purchasable`, `price_eur`). The current cover stays until the user compares the two and keeps one; the other is deleted.
 
 ```text
 GET /books/{book_id}/cover-redo
@@ -190,7 +190,7 @@ GET /books/{book_id}/cover-redo/{redo_id}/candidate.jpg
 POST /books/{book_id}/cover-redo/{redo_id}/decision
 ```
 
-API key only (`Authorization: Bearer <api_key>`); x402 wallets cannot use it. Always let the user choose. Read `COVER.md` before starting one.
+API key only (`Authorization: Bearer <api_key>`); x402 wallets cannot use it. A paid one needs `"payment": "credits"` and an `Idempotency-Key` header, and the user's consent to the price. Always let the user choose. Read `COVER.md` before starting one.
 
 ### Buy an audiobook
 

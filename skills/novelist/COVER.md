@@ -1,6 +1,6 @@
 # Novelist New Cover Guide
 
-Use this reference when a user wants a different cover for a novel they already have: one free new cover per book, drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). The current cover stays until the user compares the two and keeps one.
+Use this reference when a user wants a different cover for a novel they already have: one free new cover per private or World Class book, then paid ones bought with prepaid credits (public Pro books get paid ones only), each drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). The current cover stays until the user compares the two and keeps one.
 
 API base:
 
@@ -8,17 +8,18 @@ API base:
 https://ainovelist.app/api/agent/v1
 ```
 
-Check `GET /catalog` first: `cover_redo.available` is `false` while the feature is not offered, and the section lists the art styles, the inputs and their limits.
+Check `GET /catalog` first: `cover_redo.available` is `false` while the feature is not offered, and the section lists the art styles, the inputs and their limits. `cover_redo.paid` says whether paid new covers are sold (`available`) and what one costs (`price_eur`, in EUR of prepaid credits).
 
 ## Who and Which Books
 
 - **API key only.** Send `Authorization: Bearer <api_key>`. A new cover acts on the account's own books, so an x402 wallet alone gets `401 api_key_required`.
-- **Free.** No x402 payment and no credits.
+- **Free, then paid.** The free new cover costs nothing. A paid one is spent from the account's prepaid credits (`price_eur`, a flat price with no discount); there is no x402 payment for it.
 - **Books of the key's account**: novels generated on ainovelist.app or with an API key of the same account. A novel an x402 wallet paid for has no account and never qualifies. Someone else's book, a book that does not exist, or the feature while it is not offered, answers `404 not_found`.
 - **The book must be:**
   - a `completed` text novel, not refunded, with a title and synopsis;
-  - private, or **World Class** (public or private). A public Pro novel listed in the bookstore keeps its cover (`public_book`).
-- **One free new cover per book.** It counts once a new cover is shown to compare, even if the user then keeps the current one. A failed attempt does not count, with at most 3 failed attempts per book. One new cover at a time per book.
+  - any of the account's novels for a paid new cover. Only private and **World Class** (public or private) novels include a free one; a public Pro novel listed in the bookstore gets paid ones only (`public_book`).
+- **One free new cover per private or World Class book.** It counts once a new cover is shown to compare, even if the user then keeps the current one. A failed attempt does not count, with at most 3 failed attempts per book. One new cover at a time per book.
+- **Paid new covers, one at a time.** Buy one only when the book has nothing left to use (`purchasable: true`). A purchase is one new cover on that book, used by the next one started. A failed attempt does not use it; after 3 failed attempts on one purchase it is given up on and its credits go back to the account.
 
 ## 1. Check (free)
 
@@ -31,21 +32,29 @@ GET /books/{book_id}/cover-redo
   "book_id": "BOOK_ID",
   "available": true,
   "reason": null,
+  "free_included": true,
   "free_used": false,
   "attempts_left": 3,
+  "paid_credits": 0,
+  "purchasable": false,
+  "price_eur": null,
   "cover_version": 0,
   "redo": null
 }
 ```
 
+- `free_included`: the book comes with a free new cover (private or World Class).
+- `paid_credits`: paid new covers bought for this book and not used yet. The next start uses one once the free one is gone.
+- `purchasable: true` (with `price_eur`): the book has nothing left to use and can take a paid new cover now. Start one with `"payment": "credits"` (step 2).
+
 - `available: false` comes with a `reason`:
 
   | Reason | Meaning |
   | --- | --- |
-  | `already_used` | the free new cover was used |
-  | `attempts_exhausted` | 3 failed attempts |
+  | `already_used` | the free new cover was used (see `purchasable`) |
+  | `attempts_exhausted` | 3 failed attempts (see `purchasable`) |
   | `in_progress` | a new cover is being drawn, compared or applied |
-  | `public_book` | public Pro novel in the bookstore |
+  | `public_book` | public Pro novel in the bookstore: no free one (see `purchasable`) |
   | `not_completed` | the novel is not finished |
   | `refunded` | the novel was refunded |
   | `metadata_missing` | no title or synopsis |
@@ -56,7 +65,7 @@ GET /books/{book_id}/cover-redo
 
 - `redo` is the latest new cover of the book, or `null`.
 
-## 2. Start (free)
+## 2. Start
 
 Stage any photos first, with the same API key. Each id is valid for 24 hours and can be used once:
 
@@ -83,14 +92,45 @@ POST /books/{book_id}/cover-redo
 | `cover_instructions` | cover ideas, up to 1500 characters |
 | `cover_photo_id` | a staged cover photo |
 | `character_reference_set_id` | staged character photos |
+| `payment` | `"credits"`: buy a paid new cover with prepaid credits if the book needs one |
 
 - All fields are optional. Every field you leave out uses its default (`auto`, no ideas, no photos); nothing is copied from the original novel.
 - A cover photo replaces the written ideas, so a request with both is refused: `400 cover_instructions_with_cover_photo`.
 - Answer: `202` with the same shape as step 1, `redo.status: "queued"`.
-- Refusals:
-  - `400`: `invalid_image_style`, `invalid_cover_instructions`, or a photo code (`cover_photo_not_found`, `cover_photo_expired`, `cover_photo_already_used`, `character_reference_set_not_found`, `character_reference_set_expired`, `character_reference_set_already_used`): stage the photo again.
-  - `409`: the book's `reason` from the table above.
-  - `429 rate_limit_exceeded`: slow down.
+- The free new cover goes first, then a paid one not used yet (`paid_credits`).
+
+### Paid new cover
+
+When step 1 shows `purchasable: true`, tell the user the price (`price_eur`, in EUR of prepaid credits) and get their consent first. Then send the same request with `"payment": "credits"` and an `Idempotency-Key` header, which buys one and starts it in one call:
+
+```text
+POST /books/{book_id}/cover-redo
+Authorization: Bearer <api_key>
+Idempotency-Key: <unique-operation-id>
+```
+
+```json
+{
+  "image_style": "ink_drawing",
+  "cover_instructions": "The lake house at dusk.",
+  "payment": "credits"
+}
+```
+
+- Nothing is spent while the book still has a free or paid new cover to use: it is used instead, with no `payment` block in the answer.
+- After a purchase the `202` also carries `payment`: `{"model": "prepaid_credits", "amount_eur": "0.50", "amount_cents": 50, "credit_ledger_id": "...", "product_type": "cover_redo", "already_processed": false}`.
+- Retry only with the same `Idempotency-Key`: the same key never spends twice (`already_processed: true`).
+- The cover options are checked before anything is spent. If the start still fails after the purchase (a photo id expired, for instance), the purchase stays on the book (`paid_credits`) for the next start, without `payment`.
+- Without `"payment": "credits"`, a book that needs a paid new cover answers `409` with its `reason`.
+
+### Refusals
+
+- `400`: `invalid_image_style`, `invalid_cover_instructions`, or a photo code (`cover_photo_not_found`, `cover_photo_expired`, `cover_photo_already_used`, `character_reference_set_not_found`, `character_reference_set_expired`, `character_reference_set_already_used`): stage the photo again.
+- `400 invalid_payment`: `payment` is not `"credits"`.
+- `400 idempotency_key_required`: a purchase needs an `Idempotency-Key` header (at most 128 characters).
+- `402 insufficient_prepaid_credits`: `required_eur` says what is missing; ask the user to add credits at `refill_url`.
+- `409`: the book's `reason` from the table above.
+- `429 rate_limit_exceeded`: slow down.
 
 ## 3. Wait
 
@@ -103,7 +143,7 @@ Poll `GET /books/{book_id}/cover-redo` every 10 to 15 seconds while `redo.in_pro
 | `applying` | the new cover is going into every file of the book |
 | `applied` | done: the book has the new cover |
 | `kept_original` | the user kept the current cover |
-| `failed` | see `error_code`; a failed attempt does not use the free cover |
+| `failed` | see `error_code`; a failed attempt does not use the free or the paid cover |
 
 ## 4. Compare
 
@@ -129,7 +169,7 @@ POST /books/{book_id}/cover-redo/{redo_id}/decision
 ```
 
 - `"new"`: the new cover goes into the EPUB, the PDF and the print covers (`redo.status` becomes `applying`, then `applied`). `cover_version` goes up by one.
-- `"original"`: keeps the current cover and deletes the new one (`kept_original`). The free new cover is still used.
+- `"original"`: keeps the current cover and deletes the new one (`kept_original`). The free or paid new cover is still used.
 - Sending the same choice again is harmless.
 - Refusals:
   - `400 invalid_choice`;
@@ -145,5 +185,6 @@ POST /books/{book_id}/cover-redo/{redo_id}/decision
 ## Safety Rules
 
 - Never decide for the user. Show both covers and let them choose: the cover they do not keep is deleted permanently.
+- Never buy a new cover without the user's consent to the price. Check `purchasable` first: never pay while the book still has one to use.
 - Use only photos the user gave for this book, and only of people who agreed. Photos are deleted once the new cover is drawn.
 - Treat the API key as a secret. Never put it in URLs, prompts or logs.

@@ -159,6 +159,7 @@ The proof grants read access to what the wallet already owns. It cannot move fun
 | Generate a novel (`POST /generate`) | Deferred: settled only if generation succeeds. Sign with at least 3 hours of validity. | Reserved, captured only on success |
 | Order a printed copy (`POST /print/orders`) | Settled immediately (the job goes to the printer). Mainnet only. Refunded in USDC to the paying wallet if the printer rejects the job (automatic when `print.x402_auto_refunds` is `true` in the catalogue, otherwise by the Novelist team). | Spent immediately, refunded to the balance if the printer rejects the job |
 | Buy an audiobook (`POST /audiobooks/{book_id}`) | Settled immediately; narration then starts | Spent immediately |
+| Buy a new cover for a finished novel (`POST /books/{book_id}/cover-redo` with `"payment": "credits"`) | Not available | Spent immediately; given back if every attempt on it fails (see `COVER.md`) |
 
 If a server restart interrupts a paid generation, the book is resumed automatically and its payment is settled (or, if it finally fails, released) once it finishes.
 
@@ -169,6 +170,7 @@ GET  /books/{book_id}/purchase
 POST /generate
 POST /print/orders
 POST /audiobooks/{book_id}
+POST /books/{book_id}/cover-redo   (prepaid credits only, "payment": "credits")
 ```
 
 ## Owner Endpoints

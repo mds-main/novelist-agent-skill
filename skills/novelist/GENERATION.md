@@ -46,7 +46,7 @@ Optional fields:
 | `language` | string | `en` | `en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `ja`, `ko`, `zh`, `ar`, `hi`, `id`, `ca`, `eu`, `gl`, `sv`, `no`, `da`, `fi`, `pt-br`, `pl`, `zh-tw` |
 | `quality_tier` | string | `pro` | `pro`, `world_class` |
 | `novel_size` | string | `l` | `s`, `m`, `l`, `xl` |
-| `image_style` | string | `auto` | `auto`, `oil_painting`, `cinematic_realism`, `storybook_illustration`, `watercolor`, `animated_film`, `anime`, `impressionist`, `cubist` |
+| `image_style` | string | `auto` | `auto`, `oil_painting`, `cinematic_realism`, `storybook_illustration`, `watercolor`, `animated_film`, `anime`, `impressionist`, `cubist`, `ink_drawing` |
 | `output_format` | string | `epub` | `epub`, `pdf`, `both` |
 | `publish_to_bookstore` | boolean | `false` | |
 | `content_rating` | string | `PG-13` | `G`, `PG`, `PG-13`, `R` |
@@ -63,7 +63,7 @@ Optional fields:
 Field notes:
 
 - `novel_size` controls length. `l` is the standard full-length novel; `s` and `m` are shorter, `xl` is the longest. XL is not offered for a tier that writes the whole novel in a single pass: `GET /catalog` shows `xl_available` per tier, and requesting it anyway returns `400 novel_size_unavailable_for_tier`.
-- `image_style` sets one consistent artwork style for the cover and the part-opener illustrations. `auto` lets the illustrator choose from the story.
+- `image_style` sets one consistent artwork style for the cover and the part-opener illustrations. `auto` lets the illustrator choose from the story. `ink_drawing` is the black-and-white style: black ink on white paper, with no colour.
 - `output_format`: `pdf` and `both` also produce the print-ready files needed to order a physical copy later (see `PRINT.md`). An `epub`-only book cannot be printed.
 - `chapter_count` and `words_per_chapter` are deprecated. They are still accepted so older clients keep working, but they are ignored: use `novel_size`.
 - Unknown values are rejected with `400` and a short code (`invalid_language`, `invalid_novel_size`, `invalid_image_style`, `invalid_output_format`, `invalid_saga_book_ids`, `saga_too_long`, `invalid_cover_instructions`, `dedication_private_books_only`), including on the free `402` quote, so check the quote before signing.
@@ -94,7 +94,7 @@ Example body:
 
 ### Cover instructions
 
-`cover_instructions` (up to 1500 characters) steers the cover illustration: composition, mood, objects, colours. It does not change the text of the book.
+`cover_instructions` (up to 1500 characters) steers the cover illustration: composition, mood, objects, colours. A palette it asks for (black and white, sepia, a few colours) wins over the style's own colours, while the style's technique stays; `ink_drawing` always stays black and white. It does not change the text of the book.
 
 ### Dedication page
 
