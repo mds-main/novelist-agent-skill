@@ -132,7 +132,7 @@ Give the user `https://ainovelist.app/gift/{gift_token}`: the recipient listens 
 GET /songs?limit=20
 ```
 
-`limit` is 1 to 50 (default 20), newest first. With an API key, the account's songs; with x402, `GET /songs?wallet={wallet_address}` with the wallet-ownership proof headers lists the songs that wallet paid for. Each entry has `song_id`, `status`, `title`, `lang`, `occasion`, `created_at` and `status_url`. Read the downloads and the `gift_token` from `GET /songs/{song_id}`.
+`limit` is 1 to 50 (default 20), newest first. With an API key, the account's songs; with x402, `GET /songs?wallet={wallet_address}` with the wallet-ownership proof headers lists the songs that wallet paid for. Each entry has `song_id`, `status`, `title`, `lang`, `occasion`, `gift_token` (`null` while an x402 payment is still settling), `created_at` and `status_url`. Read the downloads from `GET /songs/{song_id}`.
 
 ## Common Errors
 
