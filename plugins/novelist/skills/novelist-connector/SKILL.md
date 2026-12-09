@@ -5,7 +5,7 @@ description: Turn a story idea into a finished, illustrated novel with Novelist 
 
 # Finished novels with Novelist
 
-Novelist turns a brief into a finished book. Each novel is planned in parts and written chapter by chapter with continuity and quality checks (about 200 phone pages at the default length), gets an illustrated cover and artwork at every part opening, and is delivered by email as a formatted EPUB for Kindle and other e-readers, or as a print-ready PDF, in any of 23 languages. In the studio the user can add a dedication page, photos of the main characters so the artwork draws them as they look, cover direction, and a different delivery email to send the book as a gift. Finished novels can continue as a series, and, when offered, be ordered as a printed copy or a narrated audiobook.
+Novelist turns a brief into a finished book. Each novel is planned in parts and written chapter by chapter with continuity and quality checks (about 200 phone pages at the default length), gets an illustrated cover and artwork at every part opening, and is delivered by email as a formatted EPUB for Kindle and other e-readers, a print-ready PDF, or both, in any of 23 languages. The brief can set an art style, cover direction, a dedication page and a different delivery email to send the book as a gift; in the studio the user can add photos of the main characters so the artwork draws them as they look, a photo for the dedication, or a photo to build the cover from. Finished novels can continue as a series, and, when offered, be ordered as a printed copy (whatever format they were delivered in) or a narrated audiobook.
 
 `get_novel_options` returns these facts (`what_novelist_delivers`) reflecting what is live today. Rely on that list rather than on this summary.
 
@@ -14,7 +14,7 @@ Novelist turns a brief into a finished book. Each novel is planned in parts and 
 | Tool | What it does |
 | --- | --- |
 | `get_novel_options` | What a novel includes, all options, and reference prices. Read-only. |
-| `prepare_novel` | Saves a novel brief to the user's account and returns `review_url`, the studio with the brief filled in. |
+| `prepare_novel` | Saves a novel brief (the guided wizard's fields or one free prompt, plus the studio's options) to the user's account and returns `review_url`, the studio with the brief filled in. |
 | `list_my_novels` | The user's recent novels and their progress. Read-only. |
 | `get_novel_status` | The progress of one novel. Read-only. |
 | `get_printed_copy_link` | For a finished novel, where to order it as a printed book. Read-only. |
@@ -42,15 +42,17 @@ When the user is choosing, or asks what the difference is, call `get_novel_optio
 
 The best Novelist briefs come out of a conversation. If the user wants to shape the story first, do it with them: brainstorm the premise, develop the characters and the world, even write a short opening scene so they can hear the voice. When the story has taken shape, offer to turn it into a finished book with Novelist, and carry everything you developed together into `prepare_novel`: premise and plot in `story_outline`, the cast in `main_characters`, the voice in `writing_style`, plus `setting`, `title`, `tropes`, `ending_style` and `additional_notes`.
 
+When the user already has the whole story written down (a long synopsis, a pasted brief, notes from elsewhere), send it unchanged as `prompt` instead, the studio's free-text mode (50 to 30,000 characters). A brief is either the wizard's fields or a `prompt`, never both; `get_novel_options` lists the limits of each field under `story`.
+
 ## Workflow
 
-1. **Shape the brief.** `genre` and `setting` are required; everything else can be left for Novelist to invent. Ask a few focused questions rather than presenting a form. For a gift, capture the recipient's tastes, names and in-jokes in the brief.
-2. **Settle the options.** `language` (default `en`), `novel_size` (`s`, `m`, `l` default, `xl`), `quality_tier` (`pro` default, or `world_class` when offered), `output_format` (`epub` default for e-readers; choose `pdf` if the user may want a printed copy, because printing needs the PDF edition) and `publish_to_bookstore` (default `false` keeps the novel private; `true` lists it in the public Novelist Bookstore at a lower price).
+1. **Shape the brief.** With the wizard's fields, `genre` and `setting` are required and everything else can be left for Novelist to invent; with a `prompt`, the text is the whole brief. Ask a few focused questions rather than presenting a form. For a gift, capture the recipient's tastes, names and in-jokes in the brief.
+2. **Settle the options.** `language` (default `en`), `novel_size` (`s`, `m`, `l` default, `xl`), `quality_tier` (`pro` default, or `world_class` when offered), `output_format` (`epub` default for e-readers, `pdf`, or `both`; any finished novel can be ordered as a printed copy, whatever its format) and `publish_to_bookstore` (default `false` keeps the novel private; `true` lists it in the public Novelist Bookstore at a lower price). When the user cares, also set `image_style` (the art style of the cover and artwork, from `get_novel_options`; `auto` lets Novelist choose), `cover_instructions` (what the cover should show or avoid), `dedication` (the text of a dedication page, for a private novel only) and `recipient_email` (to send the finished novel to someone else as a gift).
 3. **Call `prepare_novel`.** If it returns `invalid_brief`, fix the fields listed in `details` and call it again.
 
 **Writer mode.** When the user wants to publish and sell the novel as its author, and `get_novel_options` lists `writer_mode`, prepare it with `writer_mode: true` and, if they have chosen one, `author_credit_name` (a real name or a pen name, never a link, an email or "Novelist"). A writer mode novel is always World Class and private, and always comes as EPUB and PDF at no extra cost (`output_format` does not apply to it); the user finishes it in the Writer Studio and may publish it under the Novelist Writer License, with co-creation credits that stay in every edition. Explain that the license is the user's to accept on ainovelist.app before paying, that writing takes a few hours, and never accept it for them. When `writer_mode` is not listed, it is not offered: do not mention it.
-4. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, can change anything, add a dedication, character photos or a gift email, and pays there. Drafts expire after 7 days.
-5. **Follow up on request.** A paid novel takes about 30 to 120 minutes and arrives by email. Use `list_my_novels` or `get_novel_status` for progress, `details_url` for downloads, and `get_printed_copy_link` when the user wants the finished novel as a printed book.
+4. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, can change anything, add photos of the main characters, a dedication photo or a cover photo, and pays there. Photos cannot travel through the connector, so never ask the user to send them in the chat for the novel. Drafts expire after 7 days.
+5. **Follow up on request.** A paid novel takes about 30 to 120 minutes and arrives by email. Use `list_my_novels` or `get_novel_status` for progress, `details_url` for downloads, and `get_printed_copy_link` when the user wants the finished novel as a printed book (a novel delivered as an EPUB only is first prepared for print on that page, which can take a few minutes).
 
 ## Personalized songs
 
