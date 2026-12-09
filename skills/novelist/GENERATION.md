@@ -181,7 +181,7 @@ POST /dedications
 ```
 
 - A dedication is a personal page, so it is for private books only: a request that sends `dedication_id` with `publish_to_bookstore: true` is refused with `400 dedication_private_books_only` (on the free quote too), before anything is charged. `GET /catalog` shows this as `generation.inputs.dedication.private_books_only: true`.
-- `text` is required (max 500 characters). The optional photo is placed on its own dedication page.
+- `text` is required (max 1000 characters, `generation.inputs.dedication.max_chars` in `GET /catalog`). The optional photo is placed on its own dedication page.
 - `image_mode`: `raw` keeps the photo as is; `styled` redraws it in the book's artwork style, only when `GET /catalog` lists `styled` in `generation.inputs.dedication.image_modes`.
 - With an API key, send `Authorization: Bearer <api_key>` instead of `wallet_address`.
 - Response: `{"dedication_id": "...", "expires_in_hours": 24}`. Use it within 24 hours; it can be used by one book only.
