@@ -14,7 +14,7 @@ Check `GET /catalog` first. Its `songs` section lists the singing languages, the
 GET /songs/capabilities
 ```
 
-It returns `languages` (the singing languages released right now), `occasions`, `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. When songs are not offered, every song endpoint returns `403 songs_disabled`.
+It returns `languages` (the singing languages released right now), `occasions`, `genre_families` (genre ids grouped by family), `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. When songs are not offered, every song endpoint returns `403 songs_disabled`.
 
 To hear real examples before ordering, open `https://ainovelist.app/personalized-songs/samples`.
 
@@ -63,7 +63,7 @@ Minimum body:
 | `other_people` | Optional list of up to 5 other people or pets to mention: `{"name", "role", "detail", "phonetic"}`, `name` required. |
 | `recipient_phonetic_map` | Optional pronunciation hints for tricky names, `{"Siobhan": "shi-VAWN"}`. |
 | `style_prompt` | Optional free-text musical direction, for example `warm acoustic ballad with fingerpicked guitar`. |
-| `genre_id`, `mood_id`, `tempo_band` | Optional style hints, for example `piano_ballad`, `nostalgic`, `slow`. |
+| `genre_id`, `mood_id`, `tempo_band` | Optional style hints, for example `piano_ballad`, `nostalgic`, `slow`. `genre_id` is a genre from `genre_families` in the capabilities, or a short genre in plain words such as `flamenco pop`; never an artist or band name. |
 | `vocal_direction` | Optional: `female`, `male`, `duet` or `instrumental`. |
 | `title` | Optional (default `For {recipient_name}`). |
 | `display_lyrics` | Optional full lyrics to sing. When left out, the lyrics are written for you from the brief. |
