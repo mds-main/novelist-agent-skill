@@ -38,7 +38,7 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 ## Public Files
 
 - `SKILL.md`: core workflow and endpoint map.
-- `GENERATION.md`: generation options (tier, size, artwork style, format, language), dedications, character photos, cover direction, saga sequels, status polling and downloads.
+- `GENERATION.md`: the story (brief, free prompt or guided wizard), generation options (tier, size, artwork style, format, language), delivery address, dedications, character photos, cover direction and cover photo, saga sequels, status polling and downloads.
 - `PRINT.md`: physical printed copies: quote, order, pay, track, refunds.
 - `COVER.md`: a new cover for a finished novel (one free, then paid with credits): check, start, buy, compare, keep one.
 - `AUDIOBOOK.md`: AI-narrated audiobooks: price, buy, narration status, download.
@@ -139,6 +139,8 @@ Minimum body:
 }
 ```
 
+Instead of `title` and `synopsis`, the story may come as a free `prompt` (50-30000 characters) or as the studio's guided `wizard` (genre, setting, title, outline, characters, style, references, tropes, ending, notes): one of the three per request, see `GENERATION.md`.
+
 Main options (all optional, defaults in `GENERATION.md`):
 
 | Field | Values |
@@ -148,7 +150,9 @@ Main options (all optional, defaults in `GENERATION.md`):
 | `image_style` | `auto` (default) or an artwork style from the catalogue |
 | `output_format` | `epub` (default), `pdf`, `both` (EPUB + PDF, small extra charge). Choose `pdf` or `both` if the user may want a printed copy later. |
 | `language` | one of the 23 catalogue languages |
-| `cover_instructions` | free-text direction for the cover (max 1500 characters) |
+| `cover_instructions` | free-text direction for the cover (max 3000 characters) |
+| `cover_photo_id` | one photo of your own the cover is built from, staged with `POST /cover-photos` |
+| `recipient_email` | an address the finished book is emailed to (a gift) |
 | `dedication_id` | a dedication page staged with `POST /dedications` (private books only, not with `publish_to_bookstore`) |
 | `character_reference_set_id` | up to five character photos staged with `POST /character-references` |
 | `saga_book_ids` | the previous books of a series, first book first, to write the next one |
