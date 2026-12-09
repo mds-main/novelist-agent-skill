@@ -32,14 +32,43 @@ Prices are dynamic. For x402 the `payment-required` header of the `402` response
 
 ## Request Body
 
-Required fields:
+### The story
+
+Describe the story in exactly one of three ways, the same three the Novelist studio offers. Mixing them is refused with `400 conflicting_story_inputs`, and a body without a story with `400 story_input_required`.
+
+**1. Brief**: a title and a synopsis, with the optional `genres`, `themes`, `tone`, `target_audience` and `setting` below.
 
 | Field | Type | Limits |
 | --- | --- | --- |
-| `title` | string | 1-200 characters |
-| `synopsis` | string | 10-5000 characters |
+| `title` | string | 1-200 characters (`400 title_required` when missing) |
+| `synopsis` | string | 10-5000 characters (`400 synopsis_required` when missing) |
 
-Optional fields:
+**2. Prompt**: the idea in your own words, passed to the writer as written.
+
+| Field | Type | Limits |
+| --- | --- | --- |
+| `prompt` | string | 50-30000 characters (`400 prompt_too_short`, `400 prompt_too_long`) |
+
+**3. Wizard**: the studio's guided form. The writer gets the same prompt and the same structured creative direction the studio sends; a `title` given here is kept exactly as written.
+
+| `wizard` field | Required | Limits |
+| --- | --- | --- |
+| `genre` | yes | up to 200 characters |
+| `setting` | yes | up to 1000 characters |
+| `title` | no | up to 200 characters, used verbatim |
+| `story_outline` | no | up to 4000 characters |
+| `main_characters` | no | up to 2000 characters |
+| `writing_style` | no | up to 500 characters |
+| `references` | no | up to 500 characters: books to draw inspiration from |
+| `tropes` | no | up to 500 characters |
+| `ending_style` | no | `happy`, `tragic`, `bittersweet`, `open`, `twist`, `cliffhanger`, `circular` |
+| `additional_notes` | no | up to 3000 characters |
+
+The studio's own names (`storyOutline`, `mainCharacters`, `writingStyle`, `endingStyle`, `additionalNotes`) are accepted too. Refusals: `invalid_wizard`, `invalid_wizard_field:<name>`, `wizard_field_too_long:<name>`, `wizard_genre_required`, `wizard_setting_required`, `invalid_ending_style`. With the wizard or a prompt, leave the brief fields (`title`, `synopsis`, `genres`, `themes`, `tone`, `target_audience`, `setting`) out.
+
+`GET /catalog` describes the three shapes under `generation.inputs.story`.
+
+### Options
 
 | Field | Type | Default | Values |
 | --- | --- | --- | --- |
@@ -55,7 +84,9 @@ Optional fields:
 | `tone` | string[] | none | up to 5 |
 | `target_audience` | string | none | up to 100 characters |
 | `setting` | string | none | up to 500 characters |
-| `cover_instructions` | string | none | up to 1500 characters |
+| `recipient_email` | string | none | an address the finished book is emailed to (a gift), up to 320 characters |
+| `cover_instructions` | string | none | up to 3000 characters |
+| `cover_photo_id` | string | none | from `POST /cover-photos`; not with `cover_instructions` |
 | `dedication_id` | string | none | from `POST /dedications`; private books only |
 | `character_reference_set_id` | string | none | from `POST /character-references` |
 | `saga_book_ids` | string[] | none | up to 4 previous books, first book first |
@@ -66,7 +97,8 @@ Field notes:
 - `image_style` sets one consistent artwork style for the cover and the part-opener illustrations. `auto` lets the illustrator choose from the story. `ink_drawing` is the black-and-white style: black ink on white paper, with no colour.
 - `output_format`: `pdf` and `both` also produce the print-ready files needed to order a physical copy later (see `PRINT.md`). An `epub`-only book cannot be printed.
 - `chapter_count` and `words_per_chapter` are deprecated. They are still accepted so older clients keep working, but they are ignored: use `novel_size`.
-- Unknown values are rejected with `400` and a short code (`invalid_language`, `invalid_novel_size`, `invalid_image_style`, `invalid_output_format`, `invalid_saga_book_ids`, `saga_too_long`, `invalid_cover_instructions`, `dedication_private_books_only`), including on the free `402` quote, so check the quote before signing.
+- `recipient_email` sends the finished book to that address, as the studio's "send it to someone else" option does. Without it nothing is emailed: you download the files. A malformed address is refused with `400 invalid_recipient_email_format` (`recipient_email_too_long` past 320 characters).
+- Unknown values are rejected with `400` and a short code (`invalid_language`, `invalid_novel_size`, `invalid_image_style`, `invalid_output_format`, `invalid_saga_book_ids`, `saga_too_long`, `invalid_cover_instructions`, `cover_instructions_with_cover_photo`, `dedication_private_books_only`, the story codes above), including on the free `402` quote, so check the quote before signing.
 - `writer_mode` is not a generation option of this API: a request with `writer_mode: true` is refused with `400 writer_mode_requires_web_studio`. Writer mode is bought on the website, where a person accepts the Novelist Writer License (see `SKILL.md`, Writer mode).
 - `publish_to_bookstore: true` makes the book public: anyone visiting the Novelist Bookstore can find it and get a copy to read. Only publish when the book is meant to be read by others.
 - The optional inputs below are checked against the paying agent before anything is charged or settled.
@@ -90,11 +122,44 @@ Example body:
 }
 ```
 
+The same book from the wizard:
+
+```json
+{
+  "language": "en",
+  "wizard": {
+    "genre": "Science fiction with a touch of fantasy",
+    "setting": "A walled Victorian garden in present-day Cornwall",
+    "title": "The Quantum Garden",
+    "story_outline": "A botanist inherits a garden where plants exist in quantum superposition, and learns her grandmother never left it.",
+    "main_characters": "Iris, 38, a botanist who trusts data over feelings",
+    "ending_style": "bittersweet"
+  },
+  "content_rating": "PG",
+  "quality_tier": "world_class",
+  "publish_to_bookstore": false
+}
+```
+
+Or from a free prompt:
+
+```json
+{
+  "language": "en",
+  "prompt": "A botanist inherits a walled Victorian garden in Cornwall where the plants exist in quantum superposition. Every choice she makes in the garden splits it, and one of the branches still holds her missing grandmother.",
+  "publish_to_bookstore": false
+}
+```
+
 ## Optional Inputs
 
 ### Cover instructions
 
-`cover_instructions` (up to 1500 characters) steers the cover illustration: composition, mood, objects, colours. A palette it asks for (black and white, sepia, a few colours) wins over the style's own colours, while the style's technique stays; `ink_drawing` always stays black and white. It does not change the text of the book.
+`cover_instructions` (up to 3000 characters) steers the cover illustration: composition, mood, objects, colours. A palette it asks for (black and white, sepia, a few colours) wins over the style's own colours, while the style's technique stays; `ink_drawing` always stays black and white. It does not change the text of the book.
+
+### Cover photo
+
+One photo of your own the cover is built from: a place or a landscape, or a picture that shows the characters. Stage it with `POST /cover-photos` (`{"image_base64": "<PNG, JPEG or WebP, max 10 MB>", "image_content_type": "image/jpeg"}`, plus `wallet_address` for x402), then pass the returned `cover_photo_id` (valid 24 hours, one book). It replaces the written cover ideas, so a body with both is refused with `400 cover_instructions_with_cover_photo`. Sent with character photos, both are used.
 
 ### Dedication page
 
@@ -116,7 +181,7 @@ POST /dedications
 ```
 
 - A dedication is a personal page, so it is for private books only: a request that sends `dedication_id` with `publish_to_bookstore: true` is refused with `400 dedication_private_books_only` (on the free quote too), before anything is charged. `GET /catalog` shows this as `generation.inputs.dedication.private_books_only: true`.
-- `text` is required (max 500 characters). The optional photo is placed on its own dedication page.
+- `text` is required (max 1000 characters, `generation.inputs.dedication.max_chars` in `GET /catalog`). The optional photo is placed on its own dedication page.
 - `image_mode`: `raw` keeps the photo as is; `styled` redraws it in the book's artwork style, only when `GET /catalog` lists `styled` in `generation.inputs.dedication.image_modes`.
 - With an API key, send `Authorization: Bearer <api_key>` instead of `wallet_address`.
 - Response: `{"dedication_id": "...", "expires_in_hours": 24}`. Use it within 24 hours; it can be used by one book only.
@@ -207,7 +272,8 @@ Queued response shape:
   "settlement_status": "pending or reserved",
   "payment_model": "deferred_settlement or prepaid_credits",
   "generation": {
-    "title": "The Quantum Garden",
+    "story_mode": "brief, prompt or wizard",
+    "title": "The Quantum Garden (null when the writer will choose it)",
     "language": "en",
     "quality_tier": "world_class",
     "novel_size": "l",
@@ -274,7 +340,7 @@ Download URLs are signed, time-limited and bound to the paying wallet or API key
 
 ## Prompting Guidance
 
-Give a specific synopsis: protagonist, goal, conflict, setting, stakes, genre and tone. Avoid one-line generic prompts when the user expects a coherent full-length novel.
+Give a specific synopsis: protagonist, goal, conflict, setting, stakes, genre and tone. Avoid one-line generic prompts when the user expects a coherent full-length novel. When the user has already described the book in their own words, send them as `prompt`; when they answered questions (genre, setting, characters, ending), the `wizard` keeps each answer as its own instruction.
 
 ```text
 {Protagonist} wants {goal}, but {conflict}. The story is set in {setting}, combines {genres}, and should emphasize {themes/tone}.
