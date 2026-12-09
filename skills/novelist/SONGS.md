@@ -1,6 +1,6 @@
 # Novelist Personalized Songs Guide
 
-Use this reference when a user wants a personalized song: an original song written and sung for one person (a birthday, an anniversary, a wedding first dance, a lullaby, a tribute), built from their name and shared memories and delivered as studio audio with keepsakes.
+Use this reference when a user wants a personalized song: an original song written and sung for one person (a partner, a friend, a family member, even an ex), for an occasion such as a birthday, a wedding, a bachelor party, a graduation or a lullaby, or for no occasion at all. It is built from their name, what the user wants the song to be about and shared memories, and delivered as studio audio with keepsakes.
 
 API base:
 
@@ -14,7 +14,7 @@ Check `GET /catalog` first. Its `songs` section lists the singing languages, the
 GET /songs/capabilities
 ```
 
-It returns `languages` (the singing languages released right now), `occasions`, `genre_families` (genre ids grouped by family), `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. When songs are not offered, every song endpoint returns `403 songs_disabled`.
+It returns `languages` (the singing languages released right now), `occasions` (every accepted occasion id), `recipient_relations`, `family_roles`, `studio_occasions` (the occasions the song studio offers), `no_occasion` (`just_because`), `genre_families` (genre ids grouped by family), `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. When songs are not offered, every song endpoint returns `403 songs_disabled`.
 
 To hear real examples before ordering, open `https://ainovelist.app/personalized-songs/samples`.
 
@@ -45,6 +45,9 @@ Minimum body:
   "lang": "en",
   "occasion": "birthday",
   "recipient_name": "Maya",
+  "recipient_relation": "family",
+  "family_role": "sister",
+  "song_about": "How she always makes our Sunday mornings feel like a party",
   "memories": {
     "moment": "Dancing barefoot in the kitchen to old records every Sunday morning"
   }
@@ -56,10 +59,15 @@ Minimum body:
 | `recipient_name` | Required, 1 to 120 characters. The name or nickname that is sung. |
 | `lang` | Singing language, one of `languages` from the capabilities (default `en`). A regional code such as `es-MX` is sung in its base language. Any other language returns `400 language_not_supported`, except for an instrumental song. |
 | `locale_variant` | Optional regional flavour for the lyrics, for example `es-MX` or `pt-BR`. |
-| `occasion` | One of `occasions` from the capabilities (default `birthday`; an unknown value is treated as `birthday`). `kids_lullaby` turns on kids safe mode, which removes unsafe words and the memory photo. |
+| `song_about` | Optional, up to 400 characters: what the song should be about, in the user's own words. One sentence is enough; the lyrics are built around it. |
+| `recipient_relation` | Recommended: who the song is for, one of `recipient_relations`: `partner`, `friend`, `family`, `ex` or `other`. A song for an ex stays kind and respectful, never bitter or mocking. |
+| `family_role` | With `recipient_relation` `family`: what the recipient is to the giver, one of `family_roles` (for example `mother`, `uncle`, `daughter`, `brother_in_law`, `godson` or `whole_family`). Ignored for other relations. |
+| `recipient_relation_detail` | With `recipient_relation` `other`: who they are in a few words, up to 60 characters (for example `my piano teacher`). Ignored for other relations. |
+| `occasion` | Why the song is made. The song studio offers `birthday`, `wedding`, `bachelor_party`, `milestone_graduation`, `kids_lullaby` and `other`; send `just_because` when there is no particular occasion, so the song simply celebrates the bond. The earlier ids in `occasions` (`anniversary_love`, `wedding_first_dance`, `friendship_humor`, `parents_family`, `memorial_tribute`) are still accepted. Default `birthday`; an unknown value is treated as `birthday`. `kids_lullaby` turns on kids safe mode, which removes unsafe words and the memory photo. A `bachelor_party` song is playful and fun, never explicit. |
+| `occasion_detail` | With `occasion` `other`: the reason in a few words, up to 80 characters (for example `her retirement`). Ignored for other occasions. |
 | `memories` | Object of short text memories, for example `{"moment": "...", "place": "..."}`. Concrete, sensory details make the best songs. |
 | `inside_joke`, `core_feeling` | Optional: a shared joke, and the central emotion or wish. |
-| `sender_name`, `sender_relationship` | Optional: who gives the song (for example `partner`, `parent`, `best_friend`). |
+| `sender_name`, `sender_relationship` | Optional: who gives the song (for example `partner`, `parent`, `best_friend`). When `sender_relationship` is left out, it is worked out from `recipient_relation` and `family_role` where that is clear (a song for a `father` is given by his `child`). |
 | `other_people` | Optional list of up to 5 other people or pets to mention: `{"name", "role", "detail", "phonetic"}`, `name` required. |
 | `recipient_phonetic_map` | Optional pronunciation hints for tricky names, `{"Siobhan": "shi-VAWN"}`. |
 | `style_prompt` | Optional free-text musical direction, for example `warm acoustic ballad with fingerpicked guitar`. |
