@@ -6,13 +6,13 @@
     "url": "https://ainovelist.app"
   },
   "metadata": {
-    "description": "The Novelist plugin for Claude: commission a complete custom novel or a personalized song from a conversation."
+    "description": "The Novelist plugin for Claude: commission a complete custom novel, a personalized song or a personalized comic or picture book from a conversation."
   },
   "plugins": [
     {
       "name": "novelist",
       "source": "./plugins/novelist",
-      "description": "Shape a story with Claude, then get it as a finished, illustrated novel from Novelist, or prepare a personalized song. You review and pay on ainovelist.app; Claude never pays for you.",
+      "description": "Shape a story with Claude, then get it as a finished, illustrated novel from Novelist, or prepare a personalized song, comic or children's picture book. You review and pay on ainovelist.app; Claude never pays for you.",
       "category": "productivity",
       "homepage": "https://ainovelist.app/skill.md"
     }

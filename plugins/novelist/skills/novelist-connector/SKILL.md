@@ -1,6 +1,6 @@
 ---
 name: novelist-connector
-description: Turn a story idea into a finished, illustrated novel with Novelist (ainovelist.app) through the Novelist connector tools. Use when the user wants a book rather than text in the chat, for example a novel as a gift, a story starring someone they know, a book for their Kindle or e-reader, a printed book, a novel for their children or a series; when they want a personalized song written and sung for someone as a gift; when they ask what Novelist offers or costs; or when they ask about their Novelist novels, songs or printed copies.
+description: Turn a story idea into a finished, illustrated novel with Novelist (ainovelist.app) through the Novelist connector tools. Use when the user wants a book rather than text in the chat, for example a novel as a gift, a story starring someone they know, a book for their Kindle or e-reader, a printed book, a novel for their children or a series; when they want a personalized song written and sung for someone as a gift; when they want a personalized comic book or an illustrated children's picture book, for example one starring their child; when they ask what Novelist offers or costs; or when they ask about their Novelist novels, songs, comics or printed copies.
 ---
 
 # Finished novels with Novelist
@@ -28,7 +28,15 @@ While Novelist offers personalized songs, the connector also lists these tools:
 | `list_my_songs` | The user's recent songs, with a gift link once a song is finished. Read-only. |
 | `get_song_status` | The progress of one song and, when it is finished, its keepsake downloads. Read-only. |
 
-These tools never pay, never spend credits and never start a novel or a song. The user reviews and pays on ainovelist.app.
+While Novelist offers comics and children's picture books, the connector also lists these tools:
+
+| Tool | What it does |
+| --- | --- |
+| `get_comic_options` | What a comic and a picture book include, the art styles of each, a picture book's age bands, a comic's ratings, and reference prices. Read-only. |
+| `prepare_comic` | Saves a comic or picture book brief to the user's account and returns `review_url`, the studio with the brief filled in, where the user adds photos. |
+| `list_my_comics` | The user's recent comics and picture books, with a reading link once delivered. Read-only. |
+
+These tools never pay, never spend credits and never start a novel, a song or a comic, and none of them takes photos. The user reviews and pays on ainovelist.app.
 
 If the tools are not available, tell the user to add the Novelist connector: Settings, Connectors, Add custom connector, URL `https://ainovelist.app/api/mcp`, then sign in with a Novelist account.
 
@@ -66,13 +74,24 @@ A personalized song is an original song written and sung for one person, built f
 
 If the user wants to hear examples first, send them to https://ainovelist.app/personalized-songs/samples.
 
+## Comics and children's picture books
+
+Novelist also makes a personalized comic book (`audience: comic`) and an illustrated children's picture book (`audience: kids`, always rated G). Every page is written and drawn for the story, and in the studio the user can add photos of up to five characters and two places so the drawings look like them. `get_comic_options` lists what each includes (`what_novelist_delivers`), the art styles of each audience, the limits of every field and reference prices; rely on it rather than on this summary.
+
+1. **Choose the audience.** For a picture book, ask who will read it and set `age_band` (`2-4`, `4-6`, `6-8` or `8-10`; omitted means ages 4 to 8).
+2. **Shape the story,** as for a novel: the guided fields (`genre` and `setting` required; `title`, `story_outline`, `main_characters`, `writing_style`, `ending_style`, `additional_notes`, and for a comic also `references` and `tropes`) or one free `prompt` (50 to 30,000 characters), never both. For a picture book, `genre` is the theme (for example friendship or a first day at school), `writing_style` the mood (for example cosy or funny), and `ending_style` is `happy`, `circular` or `open`. When the story stars a real child, use only details the user gives you.
+3. **Settle the look and options.** `art_style` from the audience's list (`auto` lets Novelist choose; `custom` needs `custom_art_style`, a look described in 3 to 400 characters), optional `style_notes` on the look and the characters' appearance, a comic's `content_rating` (omit to let Novelist decide), `language`, `output_format`, `publish_to_bookstore` and `recipient_email`, as for a novel.
+4. **Call `prepare_comic`.** If it returns `invalid_comic_brief`, fix the fields listed in `details` and call it again.
+5. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, can change anything, adds any photos of the people and places in the story, and pays there. Photos never travel through the connector, so never ask the user to send them in the chat. A picture book idea is checked for young readers in the studio before payment, so an idea it cannot draw never costs anything. Drafts expire after 7 days.
+6. **Follow up on request.** Every page is drawn after payment, so the book is not instant: it arrives by email and in the user's Novelist library. `list_my_comics` shows its progress, `read_url` once it is delivered and, when printed copies are offered, `print_url`.
+
 ## Prices are references
 
 Prices change with the reader's country or region, the options chosen and any discount or coupon. Treat every figure from the tools as a reference: say "from about X EUR" or "around X EUR for these options", and add that ainovelist.app shows the exact price before paying. Never present a reference price as the final price, and never quote a price from memory.
 
 ## Rules
 
-- Never say a novel or a song has been ordered, paid for or started: only the user can do that, on ainovelist.app.
+- Never say a novel, a song or a comic has been ordered, paid for or started: only the user can do that, on ainovelist.app.
 - Never invent options, features or delivery times; they come from the tools.
 - Keep maturity requests within the `content_rating` values the tools accept (`G`, `PG`, `PG-13`, `R`).
 - For fully autonomous agent use (paying with x402 USDC or prepaid-credit API keys), Novelist has a separate HTTP Agentic API documented at https://ainovelist.app/skill.md.
