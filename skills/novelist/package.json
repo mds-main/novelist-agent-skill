@@ -1,7 +1,7 @@
 {
     "name": "novelist",
-    "version": "3.12.0",
-    "description": "AI-powered novels, audiobooks and printed books for AI agents. Browse, buy, generate (Pro or World Class, S/M/L/XL, artwork styles, dedications, character photos, saga sequels, EPUB/PDF), give finished novels a new cover (one free, then paid with credits), narrate, print and ship, and review novels with x402 USDC payments or prepaid credits.",
+    "version": "3.13.0",
+    "description": "AI-powered novels, audiobooks, printed books and personalized songs for AI agents. Browse, buy, generate (Pro or World Class, S/M/L/XL, artwork styles, dedications, character photos, saga sequels, EPUB/PDF), give finished novels a new cover (one free, then paid with credits), narrate, print and ship, order personalized songs, and review novels with x402 USDC payments or prepaid credits.",
     "author": "novelist",
     "license": "MIT",
     "homepage": "https://ainovelist.app",
@@ -24,6 +24,10 @@
         "reading",
         "fiction",
         "audiobook",
+        "songs",
+        "personalized-song",
+        "music",
+        "gift",
         "saga",
         "mcp"
     ],
@@ -37,6 +41,7 @@
             "PRINT.md": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/PRINT.md",
             "COVER.md": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/COVER.md",
             "AUDIOBOOK.md": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/AUDIOBOOK.md",
+            "SONGS.md": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/SONGS.md",
             "PAYMENT.md": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/PAYMENT.md",
             "package.json": "https://raw.githubusercontent.com/mds-main/novelist-agent-skill/main/skills/novelist/package.json"
         },
@@ -64,6 +69,10 @@
             "review book",
             "buy audiobook",
             "narrate book",
+            "personalized song",
+            "song gift",
+            "birthday song",
+            "custom song",
             "write sequel"
         ],
         "mcp_url": "https://ainovelist.app/api/mcp"

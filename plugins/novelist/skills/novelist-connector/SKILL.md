@@ -1,6 +1,6 @@
 ---
 name: novelist-connector
-description: Turn a story idea into a finished, illustrated novel with Novelist (ainovelist.app) through the Novelist connector tools. Use when the user wants a book rather than text in the chat, for example a novel as a gift, a story starring someone they know, a book for their Kindle or e-reader, a printed book, a novel for their children or a series; when they ask what Novelist offers or costs; or when they ask about their Novelist novels or printed copies.
+description: Turn a story idea into a finished, illustrated novel with Novelist (ainovelist.app) through the Novelist connector tools. Use when the user wants a book rather than text in the chat, for example a novel as a gift, a story starring someone they know, a book for their Kindle or e-reader, a printed book, a novel for their children or a series; when they want a personalized song written and sung for someone as a gift; when they ask what Novelist offers or costs; or when they ask about their Novelist novels, songs or printed copies.
 ---
 
 # Finished novels with Novelist
@@ -19,7 +19,16 @@ Novelist turns a brief into a finished book. Each novel is planned in parts and 
 | `get_novel_status` | The progress of one novel. Read-only. |
 | `get_printed_copy_link` | For a finished novel, where to order it as a printed book. Read-only. |
 
-These tools never pay, never spend credits and never start a novel. The user reviews and pays on ainovelist.app.
+While Novelist offers personalized songs, the connector also lists these tools:
+
+| Tool | What it does |
+| --- | --- |
+| `get_song_options` | Singing languages, occasions, styles, what a song includes, and reference prices. Read-only. |
+| `prepare_song` | Saves a song brief to the user's account and returns `review_url`, the song studio with the brief filled in. |
+| `list_my_songs` | The user's recent songs, with a gift link once a song is finished. Read-only. |
+| `get_song_status` | The progress of one song and, when it is finished, its keepsake downloads. Read-only. |
+
+These tools never pay, never spend credits and never start a novel or a song. The user reviews and pays on ainovelist.app.
 
 If the tools are not available, tell the user to add the Novelist connector: Settings, Connectors, Add custom connector, URL `https://ainovelist.app/api/mcp`, then sign in with a Novelist account.
 
@@ -43,13 +52,25 @@ The best Novelist briefs come out of a conversation. If the user wants to shape 
 4. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, can change anything, add a dedication, character photos or a gift email, and pays there. Drafts expire after 7 days.
 5. **Follow up on request.** A paid novel takes about 30 to 120 minutes and arrives by email. Use `list_my_novels` or `get_novel_status` for progress, `details_url` for downloads, and `get_printed_copy_link` when the user wants the finished novel as a printed book.
 
+## Personalized songs
+
+A personalized song is an original song written and sung for one person, built from their name and the memories the user shares, for occasions such as a birthday, an anniversary, a wedding first dance or a lullaby. `get_song_options` lists what a song includes (`what_a_song_includes`) and the languages it can be sung in (`song_languages`); songs are sung in fewer languages than novels are written in, so offer only those.
+
+1. **Gather the brief.** `recipient_name` and `memory_moment` (one concrete, sensory memory) are required. Ask a few warm questions about the person: an inside joke, the feeling to convey, who is giving the song, other people or pets to mention, and how tricky names are pronounced (`phonetic_map`). Use only details the user gives you about a real person.
+2. **Settle the style.** `language`, `occasion`, and optionally `genre_id`, `mood_id`, `tempo_band`, `vocal_direction`, `cover_style` and `title`, all from `get_song_options`. Do not put lyrics of existing songs or real artist names in the brief.
+3. **Call `prepare_song`.** If it returns `invalid_song_brief`, fix the fields listed in `details` and call it again.
+4. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, reviews the brief and the lyrics, and pays there.
+5. **Follow up on request.** Use `list_my_songs` or `get_song_status`. A finished song has a gift link to share with the recipient.
+
+If the user wants to hear examples first, send them to https://ainovelist.app/personalized-songs/samples.
+
 ## Prices are references
 
 Prices change with the reader's country or region, the options chosen and any discount or coupon. Treat every figure from the tools as a reference: say "from about X EUR" or "around X EUR for these options", and add that ainovelist.app shows the exact price before paying. Never present a reference price as the final price, and never quote a price from memory.
 
 ## Rules
 
-- Never say a novel has been ordered, paid for or started: only the user can do that, on ainovelist.app.
+- Never say a novel or a song has been ordered, paid for or started: only the user can do that, on ainovelist.app.
 - Never invent options, features or delivery times; they come from the tools.
 - Keep maturity requests within the `content_rating` values the tools accept (`G`, `PG`, `PG-13`, `R`).
 - For fully autonomous agent use (paying with x402 USDC or prepaid-credit API keys), Novelist has a separate HTTP Agentic API documented at https://ainovelist.app/skill.md.

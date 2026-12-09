@@ -1,8 +1,8 @@
 {
   "name": "novelist",
   "displayName": "Novelist",
-  "version": "1.4.0",
-  "description": "Shape a story with Claude, then let Novelist turn it into a finished, illustrated novel: written in parts with continuity checks, with a cover and part artwork, delivered as an EPUB or PDF by email, with optional dedication, character photos, gift delivery and printed copies. You review and pay on ainovelist.app; Claude never pays or spends credits for you.",
+  "version": "1.5.0",
+  "description": "Shape a story with Claude, then let Novelist turn it into a finished, illustrated novel: written in parts with continuity checks, with a cover and part artwork, delivered as an EPUB or PDF by email, with optional dedication, character photos, gift delivery and printed copies. It can also prepare a personalized song, written and sung for someone from the memories you share. You review and pay on ainovelist.app; Claude never pays or spends credits for you.",
   "author": {
     "name": "Novelist",
     "email": "support@ainovelist.app",
@@ -18,6 +18,8 @@
     "books",
     "story",
     "ebook",
-    "epub"
+    "epub",
+    "song",
+    "gift"
   ]
 }

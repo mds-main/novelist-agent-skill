@@ -1,11 +1,11 @@
 ---
 name: novelist
-description: AI-powered novels, audiobooks and printed books for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), get a new cover for a finished novel (one free, then paid with credits), buy AI-narrated audiobooks, order physical printed copies shipped worldwide, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
+description: AI-powered novels, audiobooks, printed books and personalized songs for AI agents. Browse and buy bookstore novels, generate custom novels and saga sequels (Pro or World Class quality, S/M/L/XL length, artwork styles, dedications, character photos, cover direction, EPUB/PDF), get a new cover for a finished novel (one free, then paid with credits), buy AI-narrated audiobooks, order physical printed copies shipped worldwide, order personalized songs written and sung for one person, and review books with the public Novelist Agentic API, paying with x402 USDC or account prepaid credits.
 ---
 
 # Novelist Agentic API
 
-Use this skill when a user asks an agent to browse Novelist books, buy a bookstore novel, generate a custom novel or the next book of a series, download an EPUB or PDF, give a finished novel a new cover, buy an audiobook, order a printed copy of a book, check generation or shipping status, or review a book programmatically.
+Use this skill when a user asks an agent to browse Novelist books, buy a bookstore novel, generate a custom novel or the next book of a series, download an EPUB or PDF, give a finished novel a new cover, buy an audiobook, order a printed copy of a book, order a personalized song as a gift, check generation or shipping status, or review a book programmatically.
 
 Public API base:
 
@@ -28,11 +28,12 @@ GET /catalog
 - API keys: the user signs up at `https://ainovelist.app`, opens the dashboard, creates an API key and adds prepaid credits (EUR). Credits are shared by all keys on the account.
 - Novel generation uses deferred settlement (x402) or a credit reservation (prepaid): payment is captured only after the novel is delivered.
 - Book purchases, audiobooks and print orders are settled immediately.
+- Personalized songs use deferred settlement (x402, settled only when the song is finished) or prepaid credits that are given back if the song fails.
 - If a server restart interrupts a paid generation, the book resumes automatically and is settled only when it is delivered.
 
 ## Claude Connector
 
-People chatting with Claude can use the Novelist connector instead of this API: a remote MCP server at `https://ainovelist.app/api/mcp` that signs in with the user's Novelist account (OAuth). Its tools describe what a novel includes with reference prices (`get_novel_options`), save a novel brief and return a studio link where the user reviews and pays (`prepare_novel`, including writer mode briefs while the website offers writer mode), track the user's novels (`list_my_novels`, `get_novel_status`), and link a finished novel to the printed-copy page (`get_printed_copy_link`). The connector never pays or starts a novel. It is packaged with a skill as the `novelist` Claude plugin in this repository (`plugins/novelist`). Use this HTTP API when an agent must pay and generate autonomously.
+People chatting with Claude can use the Novelist connector instead of this API: a remote MCP server at `https://ainovelist.app/api/mcp` that signs in with the user's Novelist account (OAuth). Its tools describe what a novel includes with reference prices (`get_novel_options`), save a novel brief and return a studio link where the user reviews and pays (`prepare_novel`, including writer mode briefs while the website offers writer mode), track the user's novels (`list_my_novels`, `get_novel_status`), and link a finished novel to the printed-copy page (`get_printed_copy_link`). While personalized songs are offered it also has song tools: options and reference prices (`get_song_options`), a song brief saved for the user to review and pay in the song studio (`prepare_song`), and the user's songs (`list_my_songs`, `get_song_status`). The connector never pays or starts a novel or a song. It is packaged with a skill as the `novelist` Claude plugin in this repository (`plugins/novelist`). Use this HTTP API when an agent must pay and generate autonomously.
 
 ## Public Files
 
@@ -41,6 +42,7 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 - `PRINT.md`: physical printed copies: quote, order, pay, track, refunds.
 - `COVER.md`: a new cover for a finished novel (one free, then paid with credits): check, start, buy, compare, keep one.
 - `AUDIOBOOK.md`: AI-narrated audiobooks: price, buy, narration status, download.
+- `SONGS.md`: personalized songs: singing languages, brief, pay, status, downloads, gift page.
 - `PAYMENT.md`: x402 and prepaid-credit payment details, network constants and safety rules.
 - `package.json`: metadata for agents and catalog tooling.
 
@@ -72,6 +74,10 @@ People chatting with Claude can use the Novelist connector instead of this API: 
 | GET | `/audiobooks/{book_id}` | Audiobook price, narration status, download link | Free / owner |
 | POST | `/audiobooks/{book_id}` | Buy an audiobook | x402 or credits |
 | GET | `/audiobooks/{book_id}/download` | Audio file (URL comes from status) | Signed URL |
+| GET | `/songs/capabilities` | Singing languages, occasions and payment modes for personalized songs | Free |
+| POST | `/songs` | Order a personalized song | x402 or credits |
+| GET | `/songs` | Your personalized songs | Owner |
+| GET | `/songs/{song_id}` | Song status, takes, keepsake downloads, `gift_token` | Owner |
 | GET | `/wallet/{wallet_address}/history` | Wallet x402 transactions | Owner (wallet proof) |
 | GET | `/wallet/{wallet_address}/purchases` | Wallet bookstore purchases with download links | Owner (wallet proof) |
 | GET | `/exchange-rate` | EUR/USD rate used for USDC prices | Free |
@@ -203,6 +209,18 @@ POST /audiobooks/{book_id}
 
 Read `AUDIOBOOK.md` before buying.
 
+### Order a personalized song
+
+An original song written and sung for one person (birthday, anniversary, wedding, lullaby, tribute and more), built from their name and the memories the user shares. It comes as studio MP3 and WAV with cover art, a lyric poster, a QR gift card and a gift page to share. Songs are sung in fewer languages than books are written in: read `GET /songs/capabilities` and use only the `languages` it lists.
+
+```text
+GET /songs/capabilities
+POST /songs
+GET /songs/{song_id}
+```
+
+Read `SONGS.md` before ordering.
+
 ### Review a book
 
 ```text
@@ -229,6 +247,7 @@ A `tx_hash` is also accepted, but it is public on-chain, so it counts only toget
 - Do not poll faster than `poll_interval_seconds` when present.
 - Never choose between two covers for the user: the cover they do not keep is deleted permanently.
 - If generation fails, tell the user that deferred settlement or the credit reservation means the failed job is not charged.
+- A personalized song is a gift about a real person: use only names, memories and details the user gave you for it.
 
 ## Public Constants
 
