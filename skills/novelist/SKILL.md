@@ -179,7 +179,7 @@ While the website offers writer mode, `GET /catalog` lists it under `writer_mode
 
 ### Order a printed copy
 
-Books generated with `output_format` `pdf` or `both` can be printed and shipped (Lulu print on demand). Only the book's owner can order: the wallet that paid for the generation, or the account of the API key.
+Novels generated with `output_format` `pdf` or `both` can be printed and shipped (Lulu print on demand). The account of the API key or the wallet that generated the novel can order a copy, and so can the account or wallet that bought the finished novel in the bookstore (not a writer mode book). Printing through this API is for novels only.
 
 ```text
 POST /print/quote
@@ -215,7 +215,7 @@ Read `AUDIOBOOK.md` before buying.
 
 ### Order a personalized song
 
-An original song written and sung for one person (birthday, anniversary, wedding, lullaby, tribute and more), built from their name and the memories the user shares. It comes as studio MP3 and WAV with cover art, a lyric poster, a QR gift card and a gift page to share. Songs are sung in fewer languages than books are written in: read `GET /songs/capabilities` and use only the `languages` it lists.
+An original song written and sung for one person (birthday, anniversary, wedding, lullaby, tribute and more), built from their name and the memories the user shares. It comes as studio MP3 and WAV with cover art, a lyric poster, a QR gift card and a gift page to share. Songs are sung in fewer languages than books are written in: read `GET /songs/capabilities` and use only the `languages` it lists. A song can also be about the story of a novel, a comic or a children's story the buyer already has (`source_book_id`, at the `song_companion_addon` price); `SONGS.md` says which ones each kind of buyer can use.
 
 ```text
 GET /songs/capabilities

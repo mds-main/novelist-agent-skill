@@ -14,7 +14,7 @@ Check `GET /catalog` first. Its `songs` section lists the singing languages, the
 GET /songs/capabilities
 ```
 
-It returns `languages` (the singing languages released right now), `occasions` (every accepted occasion id), `recipient_relations`, `family_roles`, `studio_occasions` (the occasions the song studio offers), `no_occasion` (`just_because`), `genre_families` (genre ids grouped by family), `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. When songs are not offered, every song endpoint returns `403 songs_disabled`.
+It returns `languages` (the singing languages released right now), `occasions` (every accepted occasion id), `recipient_relations`, `family_roles`, `studio_occasions` (the occasions the song studio offers), `no_occasion` (`just_because`), `genre_families` (genre ids grouped by family), `skus` and `payment_modes`. Use only these values: the list of singing languages is shorter than the 23 book languages and can change. Right now songs are sung in 7 languages: English (`en`), Spanish (`es`), French (`fr`), German (`de`), Japanese (`ja`), Korean (`ko`) and Brazilian Portuguese (`pt-br`); the live `languages` list always wins. When songs are not offered, every song endpoint returns `403 songs_disabled`.
 
 To hear real examples before ordering, open `https://ainovelist.app/personalized-songs/samples`.
 
@@ -28,7 +28,9 @@ To hear real examples before ordering, open `https://ainovelist.app/personalized
 Prices (`GET /catalog`, `songs.prices`):
 
 - `song_single`: a song on its own.
-- `song_companion_addon`: a song for the story of a Novelist book the buyer owns (send `source_book_id`), at a lower price.
+- `song_companion_addon`: a song about the story of a Novelist novel, comic or children's story the buyer already has (send `source_book_id`, see "A song about a story you have" below), at a lower price.
+
+An order with `source_book_id` is charged as `song_companion_addon`, and one without it as `song_single`. Never quote a fixed price: read the live prices in `GET /catalog` (`songs.prices`); `GET /songs/capabilities` lists both in `skus`.
 
 Only these two are sold through the API. The packs and gift bundles listed next to them are sold on ainovelist.app.
 
@@ -63,7 +65,7 @@ Minimum body:
 | `recipient_relation` | Recommended: who the song is for, one of `recipient_relations`: `partner`, `friend`, `family`, `ex` or `other`. A song for an ex stays kind and respectful, never bitter or mocking. |
 | `family_role` | With `recipient_relation` `family`: what the recipient is to the giver, one of `family_roles` (for example `mother`, `uncle`, `daughter`, `brother_in_law`, `godson` or `whole_family`). Ignored for other relations. |
 | `recipient_relation_detail` | With `recipient_relation` `other`: who they are in a few words, up to 60 characters (for example `my piano teacher`). Ignored for other relations. |
-| `occasion` | Why the song is made. The song studio offers `birthday`, `wedding`, `bachelor_party`, `milestone_graduation`, `kids_lullaby` and `other`; send `just_because` when there is no particular occasion, so the song simply celebrates the bond. The earlier ids in `occasions` (`anniversary_love`, `wedding_first_dance`, `friendship_humor`, `parents_family`, `memorial_tribute`) are still accepted. Default `birthday`; an unknown value is treated as `birthday`. `kids_lullaby` turns on kids safe mode, which removes unsafe words and the memory photo. A `bachelor_party` song is playful and fun, never explicit. |
+| `occasion` | Why the song is made. The song studio offers `birthday`, `wedding`, `bachelor_party`, `milestone_graduation`, `kids_lullaby` and `other`; send `just_because` when there is no particular occasion, so the song simply celebrates the bond. The earlier ids in `occasions` (`anniversary_love`, `wedding_first_dance`, `friendship_humor`, `parents_family`, `memorial_tribute`) are still accepted. Default `birthday`; an unknown value is treated as `birthday`. `kids_lullaby` turns on kids safe mode, which removes unsafe words and the memory photo; a song about a children's story always uses kids safe mode too. A `bachelor_party` song is playful and fun, never explicit. |
 | `occasion_detail` | With `occasion` `other`: the reason in a few words, up to 80 characters (for example `her retirement`). Ignored for other occasions. |
 | `memories` | Object of short text memories, for example `{"moment": "...", "place": "..."}`. Concrete, sensory details make the best songs. |
 | `inside_joke`, `core_feeling` | Optional: a shared joke, and the central emotion or wish. |
@@ -77,9 +79,37 @@ Minimum body:
 | `display_lyrics` | Optional full lyrics to sing. When left out, the lyrics are written for you from the brief. |
 | `auto_compose_lyrics` | Optional `true` writes the lyrics before the order is queued instead of during generation. |
 | `gift_dedication` | Optional personal note for the gift page. |
-| `source_book_id` | Optional: a Novelist book the buyer owns, for a song about its story at the `song_companion_addon` price. API key: a book of the account (generated or bought). x402: a book the wallet paid to generate. Otherwise `403 book_not_owned`. |
+| `source_book_id` | Optional: the id of a novel, comic or children's story the buyer already has, for a song about its story at the `song_companion_addon` price. Which ones count depends on how you pay: see "A song about a story you have" below. |
 
 Do not put quoted lyrics from existing songs, famous lines or real artist and song names in the brief: a take that sounds too close to existing music is refused (see step 3).
+
+### A song about a story you have
+
+With `source_book_id`, the song is about the story of something the buyer already has. `GET /catalog` lists the kinds of story a song can be about in `songs.companion_source_kinds`: `novel`, `comic` and `kids_story`.
+
+- API key: `source_book_id` can be
+  - a novel the account generated or bought;
+  - a comic or a children's story the account created or bought, once it is finished (`completed`).
+- x402: `source_book_id` can only be a novel the same wallet paid to generate (a new novel or a saga sequel), and that payment must have gone through (`settlement_status` `settled` or `immediate`). A bookstore novel the wallet bought does not count: wallet songs and wallet books have no account, and the gift page only shows the song made by the book's owner.
+- A song about a children's story is always written in kids safe mode, and its occasion is `kids_lullaby` (a lullaby) unless you send `occasion` yourself.
+- An id that is not a UUID returns `400 invalid_source_book_id`. A story the caller cannot use returns `403 book_not_owned`. With x402 the story is checked on the paid retry, before the song is recorded, so a refused song is never charged.
+
+This API does not create comics or children's stories: they are made on ainovelist.app (the Claude connector's `prepare_comic` only prepares the brief). Once one is finished, its id can be used here.
+
+Example with an API key, a song about a children's story the account bought (the occasion becomes `kids_lullaby`):
+
+```json
+{
+  "lang": "en",
+  "recipient_name": "Leo",
+  "recipient_relation": "family",
+  "family_role": "son",
+  "source_book_id": "KIDS_STORY_ID",
+  "memories": {
+    "moment": "Reading the dragon story together every night before bed"
+  }
+}
+```
 
 ## 2. Pay
 
@@ -155,7 +185,7 @@ GET /songs?limit=20
 | `402` | `insufficient_prepaid_credits` | Refill credits in the dashboard |
 | `402` | (message) | The x402 payment did not verify; nothing was charged |
 | `403` | `songs_disabled` | Personalized songs are not offered right now |
-| `403` | `book_not_owned` | `source_book_id` is not a book of this account or wallet |
+| `403` | `book_not_owned` | This account or wallet cannot use `source_book_id` (see "A song about a story you have") |
 | `404` | `song_not_found` | No such song for this API key or wallet |
 | `409` | `idempotency_key_already_used` | The key was used for a different purchase: use a new key |
 | `429` | `rate_limit_exceeded` | Too many paid calls from this wallet; wait and retry |
