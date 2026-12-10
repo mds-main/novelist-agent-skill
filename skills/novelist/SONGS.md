@@ -21,7 +21,7 @@ To hear real examples before ordering, open `https://ainovelist.app/personalized
 ## What a Song Includes
 
 - An original song in the chosen language, built from the recipient's name, the memories and the feelings the user shares. Lyrics are written for the user when none are given.
-- Two studio takes. The API delivers the selected take (the first finished one until another is chosen). Choosing the other take and the free revisions are website features for the account that owns the song.
+- Two studio takes, both in the song's style, or Take B in a second genre of your choice (`take_b_genre_id`). The API delivers the selected take (the first finished one until another is chosen). Choosing the other take and the free revisions are website features for the account that owns the song.
 - Studio MP3 and lossless WAV, 1:1 cover art, a printable lyric poster PDF and a foldable QR gift card PDF.
 - A gift page at `https://ainovelist.app/gift/{gift_token}` to share with the recipient.
 
@@ -74,6 +74,7 @@ Minimum body:
 | `recipient_phonetic_map` | Optional pronunciation hints for tricky names, `{"Siobhan": "shi-VAWN"}`. |
 | `style_prompt` | Optional free-text musical direction, for example `warm acoustic ballad with fingerpicked guitar`. |
 | `genre_id`, `mood_id`, `tempo_band` | Optional style hints, for example `piano_ballad`, `nostalgic`, `slow`. `genre_id` is a genre from `genre_families` in the capabilities, or a short genre in plain words such as `flamenco pop`; never an artist or band name. |
+| `take_b_genre_id`, `take_b_style_prompt` | Optional. Every song comes as two takes, both in `genre_id` by default. To make Take B in another genre, send `take_b_genre_id` (the same choices as `genre_id`, up to 60 characters) and, if you like, `take_b_style_prompt` (free-text direction for Take B, up to 600 characters). Mood, tempo and vocal apply to both takes. Leave them out, or send `genre_id`'s value, for two takes in one style. The capabilities show `"two_take_styles": true`. |
 | `vocal_direction` | Optional: `female`, `male`, `duet` or `instrumental`. |
 | `title` | Optional (default `For {recipient_name}`). |
 | `display_lyrics` | Optional full lyrics to sing. When left out, the lyrics are written for you from the brief. |
@@ -152,7 +153,7 @@ Poll no more than about every 30 seconds.
 | `completed` | Ready: download from `downloads` |
 | `failed`, `cancelled` | Stopped; `error` says why. Any payment is returned (x402 not settled or refunded, credits given back) |
 
-The response also has `title`, `lang`, `gift_token`, `selected_take_id`, `payment_model`, `settlement_status` and `takes` (each with `id`, `take_index`, `status`, `duration_seconds` and, for a failed take, `error`).
+The response also has `title`, `lang`, `gift_token`, `selected_take_id`, `genre_id`, `take_b_genre_id` (set when Take B has a genre of its own), `payment_model`, `settlement_status` and `takes` (each with `id`, `take_index`, `style_variant` (`a`, or `b` for Take B and its revisions, which keep its genre), `status`, `duration_seconds` and, for a failed take, `error`).
 
 `downloads` has `mp3`, `wav`, `poster`, `qr_card` and `cover`. Each is a signed link relative to `https://ainovelist.app`, filled in once the song is `completed`; until then the values are `null`. Use them exactly as returned.
 
