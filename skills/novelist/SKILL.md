@@ -215,7 +215,7 @@ Read `AUDIOBOOK.md` before buying.
 
 ### Order a personalized song
 
-An original song written and sung for one person (birthday, anniversary, wedding, lullaby, tribute and more), built from their name and the memories the user shares. It comes as studio MP3 and WAV with cover art, a lyric poster, a QR gift card and a gift page to share. Songs are sung in fewer languages than books are written in: read `GET /songs/capabilities` and use only the `languages` it lists. A song can also be about the story of a novel, a comic or a children's story the buyer already has (`source_book_id`, at the `song_companion_addon` price); `SONGS.md` says which ones each kind of buyer can use.
+An original song written and sung for one person (birthday, anniversary, wedding, Christmas, lullaby, tribute and more), built from their name and the memories the user shares. It comes as studio MP3 and WAV with cover art, a lyric poster, a QR gift card and a gift page to share. Songs are sung in fewer languages than books are written in: read `GET /songs/capabilities` and use only the `languages` it lists. A song can also be about the story of a novel, a comic or a children's story the buyer already has (`source_book_id`, at the `song_companion_addon` price); `SONGS.md` says which ones each kind of buyer can use.
 
 ```text
 GET /songs/capabilities
