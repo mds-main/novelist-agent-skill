@@ -37,7 +37,7 @@ For API keys, the user signs up at `https://ainovelist.app`, opens the dashboard
 ## Prices
 
 - `GET /catalog` returns every generation price (tier x publishing x size, novel or saga sequel, plus the EPUB + PDF surcharge), the bookstore prices and the audiobook prices, in EUR and USDC. It is free.
-- Physical books are priced per order: `POST /print/quote` (free) returns the live price in USDC and in EUR credits.
+- Physical books are priced per order: `POST /print/quote` (free) returns the live price in USDC and in EUR credits. An order of several novels (`additional_items`) has one price for the whole parcel, shipping counted once, and is paid once.
 - USDC prices are converted from EUR with a daily EUR/USD rate (`GET /exchange-rate`).
 - For x402, the amount in the `payment-required` header is authoritative. Never compute or hard-code an amount.
 

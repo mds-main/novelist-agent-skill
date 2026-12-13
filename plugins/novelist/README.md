@@ -26,6 +26,7 @@ Claude (web, desktop, mobile): Settings, Connectors, Add custom connector, and e
 - "What does a Novelist novel cost, and which languages can it be written in?"
 - "How is my Novelist novel coming along?"
 - "Can I get my finished novel as a printed book?"
+- "Can you print my three novels together so I pay shipping once?"
 - "Make a birthday song for my sister Maya about our Sunday kitchen dance parties."
 - "Make a picture book for my four-year-old about her first day at nursery, in watercolour."
 - "Turn the space opera we just outlined into a manga-style comic."

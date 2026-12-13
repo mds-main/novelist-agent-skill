@@ -19,7 +19,7 @@ For a single creation, go straight to its usual brief. For several, check `what_
 | `prepare_novel` | Saves a novel brief (the guided wizard's fields or one free prompt, plus the studio's options) to the user's account and returns `review_url`, the studio with the brief filled in. |
 | `list_my_novels` | The user's recent novels and their progress. Read-only. |
 | `get_novel_status` | The progress of one novel. Read-only. |
-| `get_printed_copy_link` | For a finished novel, where to order it as a printed book. Read-only. |
+| `get_printed_copy_link` | For a finished novel, where to order it as a printed book. `additional_request_ids` adds up to nine more of the user's finished books (novels, and comics or picture books when offered) to the same parcel, printed together with shipping paid once. Read-only. |
 
 While Novelist offers personalized songs, the connector also lists these tools:
 
@@ -62,7 +62,7 @@ When the user already has the whole story written down (a long synopsis, a paste
 
 **Writer mode.** When the user wants to publish and sell the novel as its author, and `get_novel_options` lists `writer_mode`, prepare it with `writer_mode: true` and, if they have chosen one, `author_credit_name` (a real name or a pen name, never a link, an email or "Novelist"). A writer mode novel is always World Class and private, and always comes as EPUB and PDF at no extra cost (`output_format` does not apply to it); the user finishes it in the Writer Studio and may publish it under the Novelist Writer License, with co-creation credits that stay in every edition. Explain that the license is the user's to accept on ainovelist.app before paying, that writing takes a few hours, and never accept it for them. When `writer_mode` is not listed, it is not offered: do not mention it.
 4. **Hand over the link.** Share `review_url` and say plainly that nothing has been charged: the user opens it signed in to the same Novelist account, can change anything, add photos of the main characters, a dedication photo or a cover photo, and pays there. Photos cannot travel through the connector, so never ask the user to send them in the chat for the novel. Drafts expire after 7 days.
-5. **Follow up on request.** A paid novel takes about 30 to 120 minutes and arrives by email. Use `list_my_novels` or `get_novel_status` for progress, `details_url` for downloads, and `get_printed_copy_link` when the user wants the finished novel as a printed book (a novel delivered as an EPUB only is first prepared for print on that page, which can take a few minutes).
+5. **Follow up on request.** A paid novel takes about 30 to 120 minutes and arrives by email. Use `list_my_novels` or `get_novel_status` for progress, `details_url` for downloads, and `get_printed_copy_link` when the user wants the finished novel as a printed book (a novel delivered as an EPUB only is first prepared for print on that page, which can take a few minutes). When they want several books printed, pass the others in `additional_request_ids`: the page opens with all of them in one parcel, and the user can change each book's copies, size and binding or remove one before paying.
 
 ## Personalized songs
 
