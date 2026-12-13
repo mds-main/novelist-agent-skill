@@ -177,6 +177,14 @@ Writer mode is a World Class novel that its author finishes in the Writer Studio
 
 While the website offers writer mode, `GET /catalog` lists it under `writer_mode` (`available: true`) with `start_url`, `landing_url`, `license_url` and reference prices in EUR; otherwise it shows `available: false`. When a user wants to publish a novel as its author, send them to `start_url`. With the Claude connector, `prepare_novel` can prepare a writer mode brief for them to review.
 
+### Several creations in one checkout (website only)
+
+For one item, follow its usual workflow. For several, check `GET /catalog` for `creation_packs.available`. When true, share `creation_packs.start_url` with the buyer. A person signs in, reviews the total and redeems each item separately. The pack can cover different stories and recipients.
+
+Use the live `products`, `min_items`, `max_items` and `private_novel_sizes`. Pack novels are private standalone books. Where offered, choose a narration for any eligible completed novel in the buyer's library, including one they create with the pack. A song can draw on the buyer's story or stand alone. Check `audiobook_languages` and `song_languages` independently.
+
+The website applies eligible discounts automatically. The EUR amounts in `reference_prices` are examples for the listed combinations. The buyer's country and final selection determine the checkout total. When `purchasable_by_agents` is false, never submit a pack code, item ID or web checkout reference to an API endpoint.
+
 ### Order a printed copy
 
 Novels generated with `output_format` `pdf` or `both` can be printed and shipped (Lulu print on demand). The account of the API key or the wallet that generated the novel can order a copy, and so can the account or wallet that bought the finished novel in the bookstore (not a writer mode book). Printing through this API is for novels only.

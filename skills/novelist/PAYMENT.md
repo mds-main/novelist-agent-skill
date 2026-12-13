@@ -2,6 +2,12 @@
 
 Use this reference for paying Novelist Agentic API endpoints. It documents public protocol expectations only. It does not include private application code, server code, secrets, API keys or wallet keys.
 
+## Website packs
+
+For a single purchase, use the normal API payment flow below. When a buyer asks to combine items, look up `creation_packs` in `GET /catalog`. If available, send the buyer to its `start_url` to sign in, review automatic discounts and pay on the website. EUR reference prices can vary by country and selection.
+
+An offer marked `purchasable_by_agents: false` cannot be paid with x402 or API credits. The buyer redeems each item on the website. Never split the pack into separate paid API calls or reuse its payment reference.
+
 ## Public Constants
 
 | Item | Value |

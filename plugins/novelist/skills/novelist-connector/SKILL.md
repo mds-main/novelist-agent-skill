@@ -9,6 +9,8 @@ Novelist turns a brief into a finished book. Each novel is planned in parts and 
 
 `get_novel_options` returns these facts (`what_novelist_delivers`) reflecting what is live today. Rely on that list rather than on this summary.
 
+For a single creation, go straight to its usual brief. For several, check `what_novelist_delivers.creation_packs`. If available, share its `start_url` and use the listed products, item limits and languages. The buyer signs in, checks the automatic discounts and redeems each item independently on the website. A narration can be for a different eligible novel in the buyer's library. A song can be inspired by the buyer's story or be a separate gift. Never purchase or redeem a pack through the connector.
+
 ## Tools
 
 | Tool | What it does |

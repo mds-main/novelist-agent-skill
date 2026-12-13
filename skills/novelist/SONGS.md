@@ -32,7 +32,9 @@ Prices (`GET /catalog`, `songs.prices`):
 
 An order with `source_book_id` is charged as `song_companion_addon`, and one without it as `song_single`. Never quote a fixed price: read the live prices in `GET /catalog` (`songs.prices`); `GET /songs/capabilities` lists both in `skus`.
 
-Only these two are sold through the API. The packs and gift bundles listed next to them are sold on ainovelist.app.
+Only these two are sold through the API. The other entries in `songs.prices` marked `purchasable_by_agents: false` are website references in EUR.
+
+For several songs or a mix of gifts, check `GET /catalog`. If `creation_packs.available` is true and `products` includes `song_single`, share `creation_packs.start_url`. The buyer signs in and can redeem a song on its own or draw inspiration from their own story. The song has its own gift link and stays off the story's gift page. The buyer can choose another recipient and a different singing language from `creation_packs.song_languages`.
 
 ## 1. Write the brief
 

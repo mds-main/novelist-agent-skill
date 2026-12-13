@@ -8,6 +8,8 @@ Paid API operations support x402 USDC payments or API keys backed by prepaid cre
 
 Live options and prices: `GET https://ainovelist.app/api/agent/v1/catalog`.
 
+For several creations, check `creation_packs.available` in the catalogue. When offered, a signed-in buyer can [build a pack](https://ainovelist.app/packs), see eligible discounts and redeem each creation separately. A song can be for someone else, and the audiobook can be for another novel already in the buyer's library. Only the buyer can purchase or redeem a pack on the website. Single orders keep their usual flow.
+
 x402 wallets prove they control the paying wallet with a short signed message (`X-Wallet-Signature` / `X-Wallet-Timestamp`) before the API returns their downloads, status, history or orders, and when they review a book with a public `tx_hash`; `PAYMENT.md` explains the flow.
 
 Install with:
