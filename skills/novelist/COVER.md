@@ -1,6 +1,6 @@
 # Novelist New Cover Guide
 
-Use this reference when a user wants a different cover for a novel they already have: one free new cover per private or World Class book, then paid ones bought with prepaid credits (public Pro books get paid ones only), each drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). The current cover stays until the user compares the two and keeps one.
+Use this reference when a user wants a different cover for a novel they already have: one free new cover per private or World Class book, then paid ones bought with prepaid credits (public Pro books get paid ones only), each drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). For 48 hours after delivery the book keeps its own photos, so the new cover can use them without uploading them again. The current cover stays until the user compares the two and keeps one.
 
 API base:
 
@@ -39,6 +39,11 @@ GET /books/{book_id}/cover-redo
   "purchasable": false,
   "price_eur": null,
   "cover_version": 0,
+  "saved_photos": {
+    "expires_at": "2026-12-17T10:00:00+00:00",
+    "characters": [{"slot": 1, "name": "Ana"}, {"slot": 2, "name": "Leo"}],
+    "cover_photo": true
+  },
   "redo": null
 }
 ```
@@ -63,6 +68,7 @@ GET /books/{book_id}/cover-redo
   | `unsupported_book` | another kind of book (comic, import, ...) |
   | `unavailable` | temporary: try again in a few minutes |
 
+- `saved_photos`: the photos the book kept from its generation, until `expires_at` (48 hours after delivery): its characters (`slot` and `name`) and whether it has a cover photo. `null` once they are deleted, or when the book had none.
 - `redo` is the latest new cover of the book, or `null`.
 
 ## 2. Start
@@ -70,7 +76,14 @@ GET /books/{book_id}/cover-redo
 Stage any photos first, with the same API key. Each id is valid for 24 hours and can be used once:
 
 - `POST /cover-photos` with `{"image_base64": "<PNG, JPEG or WebP, max 10 MB>", "image_content_type": "image/jpeg"}` returns `cover_photo_id`: one photo the cover is built from (a place, or the characters).
-- `POST /character-references` (see `GENERATION.md`) returns `character_reference_set_id`: up to five characters with a photo each.
+- `POST /character-references` (see `GENERATION.md`) returns `character_reference_set_id`: up to five characters with a photo each. For a new cover only the photo and the name matter.
+
+While step 1 shows `saved_photos`, the book's own photos need no new upload:
+
+- `saved_character_slots`: the slots of the characters who should appear on the new cover. Ask the user who should appear: none is picked by default, and the cover does not need every character of the book.
+- `use_saved_cover_photo: true`: build the new cover from the same cover photo.
+
+They can go with new uploads, with at most five people in all between the picked characters and a new character set.
 
 Then:
 
@@ -92,10 +105,12 @@ POST /books/{book_id}/cover-redo
 | `cover_instructions` | cover ideas, up to 1500 characters |
 | `cover_photo_id` | a staged cover photo |
 | `character_reference_set_id` | staged character photos |
+| `saved_character_slots` | slots from `saved_photos.characters` |
+| `use_saved_cover_photo` | `true` to use the book's saved cover photo (not with `cover_photo_id`) |
 | `payment` | `"credits"`: buy a paid new cover with prepaid credits if the book needs one |
 
 - All fields are optional. Every field you leave out uses its default (`auto`, no ideas, no photos); nothing is copied from the original novel.
-- A cover photo replaces the written ideas, so a request with both is refused: `400 cover_instructions_with_cover_photo`.
+- A cover photo and written ideas can go together: the photo sets the scene and who appears, the ideas add details (style, mood, colours). If they contradict each other, the photo wins.
 - Answer: `202` with the same shape as step 1, `redo.status: "queued"`.
 - The free new cover goes first, then a paid one not used yet (`paid_credits`).
 
@@ -126,6 +141,10 @@ Idempotency-Key: <unique-operation-id>
 ### Refusals
 
 - `400`: `invalid_image_style`, `invalid_cover_instructions`, or a photo code (`cover_photo_not_found`, `cover_photo_expired`, `cover_photo_already_used`, `character_reference_set_not_found`, `character_reference_set_expired`, `character_reference_set_already_used`): stage the photo again.
+- `400 invalid_saved_photos`: `saved_character_slots` is not a list of slot numbers.
+- `400 cover_photo_conflict`: `use_saved_cover_photo` together with a new `cover_photo_id`. Send one of the two.
+- `400 saved_photos_unavailable`: the 48 hours are over and the book's photos are deleted. Read step 1 again and ask the user for new photos.
+- `400 character_reference_limit`: more than five people between the picked characters and the new character set.
 - `400 invalid_payment`: `payment` is not `"credits"`.
 - `400 idempotency_key_required`: a purchase needs an `Idempotency-Key` header (at most 128 characters).
 - `402 insufficient_prepaid_credits`: `required_eur` says what is missing; ask the user to add credits at `refill_url`.
@@ -186,5 +205,5 @@ POST /books/{book_id}/cover-redo/{redo_id}/decision
 
 - Never decide for the user. Show both covers and let them choose: the cover they do not keep is deleted permanently.
 - Never buy a new cover without the user's consent to the price. Check `purchasable` first: never pay while the book still has one to use.
-- Use only photos the user gave for this book, and only of people who agreed. Photos are deleted once the new cover is drawn.
+- Use only photos the user gave for this book, and only of people who agreed. Photos uploaded for the new cover are deleted once it is drawn; the book's own photos are deleted 48 hours after delivery.
 - Treat the API key as a secret. Never put it in URLs, prompts or logs.

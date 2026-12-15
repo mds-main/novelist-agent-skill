@@ -86,7 +86,7 @@ The studio's own names (`storyOutline`, `mainCharacters`, `writingStyle`, `endin
 | `setting` | string | none | up to 500 characters |
 | `recipient_email` | string | none | an address the finished book is emailed to (a gift), up to 320 characters |
 | `cover_instructions` | string | none | up to 3000 characters |
-| `cover_photo_id` | string | none | from `POST /cover-photos`; not with `cover_instructions` |
+| `cover_photo_id` | string | none | from `POST /cover-photos`; can go with `cover_instructions` |
 | `dedication_id` | string | none | from `POST /dedications`; private books only |
 | `character_reference_set_id` | string | none | from `POST /character-references` |
 | `saga_book_ids` | string[] | none | up to 4 previous books, first book first |
@@ -98,7 +98,7 @@ Field notes:
 - `output_format`: `pdf` and `both` also produce the print-ready files needed to order a physical copy later (see `PRINT.md`). An `epub`-only book cannot be printed.
 - `chapter_count` and `words_per_chapter` are deprecated. They are still accepted so older clients keep working, but they are ignored: use `novel_size`.
 - `recipient_email` sends the finished book to that address, as the studio's "send it to someone else" option does. Without it nothing is emailed: you download the files. A malformed address is refused with `400 invalid_recipient_email_format` (`recipient_email_too_long` past 320 characters).
-- Unknown values are rejected with `400` and a short code (`invalid_language`, `invalid_novel_size`, `invalid_image_style`, `invalid_output_format`, `invalid_saga_book_ids`, `saga_too_long`, `invalid_cover_instructions`, `cover_instructions_with_cover_photo`, `dedication_private_books_only`, the story codes above), including on the free `402` quote, so check the quote before signing.
+- Unknown values are rejected with `400` and a short code (`invalid_language`, `invalid_novel_size`, `invalid_image_style`, `invalid_output_format`, `invalid_saga_book_ids`, `saga_too_long`, `invalid_cover_instructions`, `dedication_private_books_only`, the story codes above), including on the free `402` quote, so check the quote before signing.
 - `writer_mode` is not a generation option of this API: a request with `writer_mode: true` is refused with `400 writer_mode_requires_web_studio`. Writer mode is bought on the website, where a person accepts the Novelist Writer License (see `SKILL.md`, Writer mode).
 - `publish_to_bookstore: true` makes the book public: anyone visiting the Novelist Bookstore can find it and get a copy to read. Only publish when the book is meant to be read by others.
 - The optional inputs below are checked against the paying agent before anything is charged or settled.
@@ -159,7 +159,7 @@ Or from a free prompt:
 
 ### Cover photo
 
-One photo of your own the cover is built from: a place or a landscape, or a picture that shows the characters. Stage it with `POST /cover-photos` (`{"image_base64": "<PNG, JPEG or WebP, max 10 MB>", "image_content_type": "image/jpeg"}`, plus `wallet_address` for x402), then pass the returned `cover_photo_id` (valid 24 hours, one book). It replaces the written cover ideas, so a body with both is refused with `400 cover_instructions_with_cover_photo`. Sent with character photos, both are used.
+One photo of your own the cover is built from: a place or a landscape, or a picture that shows the characters. Stage it with `POST /cover-photos` (`{"image_base64": "<PNG, JPEG or WebP, max 10 MB>", "image_content_type": "image/jpeg"}`, plus `wallet_address` for x402), then pass the returned `cover_photo_id` (valid 24 hours, one book). Written `cover_instructions` can go with it: the photo sets the scene and who appears, the ideas add details (style, mood, colours), and the photo wins if they contradict each other. Sent with character photos, both are used. The photo is kept 48 hours after the novel is delivered, then deleted; in that time a new cover of the book (`COVER.md`) can use it again.
 
 ### Dedication page
 
@@ -217,6 +217,7 @@ POST /character-references
 
 - `slot` is 1-5 and unique; `character_name` and `image_base64` are required, the other fields are optional.
 - Response: `{"character_reference_set_id": "...", "count": 1, "expires_in_hours": 24}`.
+- The photos are kept 48 hours after the novel is delivered, then deleted; in that time a new cover of the book (`COVER.md`) can put the characters on it again.
 
 Only the agent that staged a dedication or character set can use it: the same API key account, or, for x402, the wallet named in `wallet_address` must be the wallet that pays for the generation.
 
