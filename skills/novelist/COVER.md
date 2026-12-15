@@ -1,6 +1,6 @@
 # Novelist New Cover Guide
 
-Use this reference when a user wants a different cover for a novel they already have: one free new cover per private or World Class book, then paid ones bought with prepaid credits (public Pro books get paid ones only), each drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). For 48 hours after delivery the book keeps its own photos, so the new cover can use them without uploading them again. The current cover stays until the user compares the two and keeps one.
+Use this reference when a user wants a different cover for a novel they already have: one free new cover per private or World Class book, to start within 48 hours of delivery, then paid ones bought with prepaid credits (public Pro books get paid ones only), each drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). For 48 hours after delivery the book keeps its own photos, so the new cover can use them without uploading them again. The current cover stays until the user compares the two and keeps one.
 
 API base:
 
@@ -18,7 +18,7 @@ Check `GET /catalog` first: `cover_redo.available` is `false` while the feature 
 - **The book must be:**
   - a `completed` text novel, not refunded, with a title and synopsis;
   - any of the account's novels for a paid new cover. Only private and **World Class** (public or private) novels include a free one; a public Pro novel listed in the bookstore gets paid ones only (`public_book`).
-- **One free new cover per private or World Class book.** It counts once a new cover is shown to compare, even if the user then keeps the current one. A failed attempt does not count, with at most 3 failed attempts per book. One new cover at a time per book.
+- **One free new cover per private or World Class book, within 48 hours of delivery.** It can only be started in the 48 hours after the book was delivered (`free_until`); after that only paid ones are left (`free_expired`). A new cover already started then still finishes and can be decided. It counts once a new cover is shown to compare, even if the user then keeps the current one. A failed attempt does not count, with at most 3 failed attempts per book. One new cover at a time per book.
 - **Paid new covers, one at a time.** Buy one only when the book has nothing left to use (`purchasable: true`). A purchase is one new cover on that book, used by the next one started. A failed attempt does not use it; after 3 failed attempts on one purchase it is given up on and its credits go back to the account.
 
 ## 1. Check (free)
@@ -35,6 +35,7 @@ GET /books/{book_id}/cover-redo
   "free_included": true,
   "free_used": false,
   "attempts_left": 3,
+  "free_until": "2026-12-17T10:00:00Z",
   "paid_credits": 0,
   "purchasable": false,
   "price_eur": null,
@@ -49,6 +50,7 @@ GET /books/{book_id}/cover-redo
 ```
 
 - `free_included`: the book comes with a free new cover (private or World Class).
+- `free_until`: until when the free new cover can be started (48 hours after delivery); `null` for a book without one.
 - `paid_credits`: paid new covers bought for this book and not used yet. The next start uses one once the free one is gone.
 - `purchasable: true` (with `price_eur`): the book has nothing left to use and can take a paid new cover now. Start one with `"payment": "credits"` (step 2).
 
@@ -58,6 +60,7 @@ GET /books/{book_id}/cover-redo
   | --- | --- |
   | `already_used` | the free new cover was used (see `purchasable`) |
   | `attempts_exhausted` | 3 failed attempts (see `purchasable`) |
+  | `free_expired` | the 48 hours after delivery for the free new cover are over (see `purchasable`) |
   | `in_progress` | a new cover is being drawn, compared or applied |
   | `public_book` | public Pro novel in the bookstore: no free one (see `purchasable`) |
   | `not_completed` | the novel is not finished |

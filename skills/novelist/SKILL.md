@@ -199,7 +199,7 @@ Read `PRINT.md` before ordering.
 
 ### Give a finished novel a new cover
 
-A novel of the API key's account gets a new cover drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). Private and World Class (public or private) novels include one free; after it, and for public Pro novels from the start, more can be bought one at a time with prepaid credits (`purchasable`, `price_eur`). For 48 hours after delivery the novel keeps its own photos, so the new cover can use them without a new upload. The current cover stays until the user compares the two and keeps one; the other is deleted.
+A novel of the API key's account gets a new cover drawn with the same options as a new novel (art style, cover ideas, a cover photo, character photos). Private and World Class (public or private) novels include one free, to start within 48 hours of delivery; after it, and for public Pro novels from the start, more can be bought one at a time with prepaid credits (`purchasable`, `price_eur`). For 48 hours after delivery the novel keeps its own photos, so the new cover can use them without a new upload. The current cover stays until the user compares the two and keeps one; the other is deleted.
 
 ```text
 GET /books/{book_id}/cover-redo
