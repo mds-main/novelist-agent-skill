@@ -72,7 +72,7 @@ Minimum body:
 | `memories` | Object of short text memories, for example `{"moment": "...", "place": "..."}`. Concrete, sensory details make the best songs. |
 | `inside_joke`, `core_feeling` | Optional: a shared joke, and the central emotion or wish. |
 | `sender_name`, `sender_relationship` | Optional: who gives the song (for example `partner`, `parent`, `best_friend`). When `sender_relationship` is left out, it is worked out from `recipient_relation` and `family_role` where that is clear (a song for a `father` is given by his `child`). |
-| `other_people` | Optional list of up to 5 other people or pets to mention: `{"name", "role", "detail", "phonetic"}`, `name` required. |
+| `other_people` | Optional list of up to 15 other people or pets to mention: `{"name", "role", "detail", "phonetic"}`, `name` required. |
 | `recipient_phonetic_map` | Optional pronunciation hints for tricky names, `{"Siobhan": "shi-VAWN"}`. |
 | `style_prompt` | Optional free-text musical direction, for example `warm acoustic ballad with fingerpicked guitar`. |
 | `genre_id`, `mood_id`, `tempo_band` | Optional style hints, for example `piano_ballad`, `nostalgic`, `slow`. `genre_id` is a genre from `genre_families` in the capabilities, or a short genre in plain words such as `flamenco pop`; never an artist or band name. |
