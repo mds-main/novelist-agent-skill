@@ -116,13 +116,13 @@ Example with an API key, a song about a children's story the account bought (the
 
 ## 2. Pay
 
-### x402 (USDC, deferred settlement)
+### x402 (USDC, refunded if the song cannot be finished)
 
 1. Send the brief with no payment. Expect `402` with the `PAYMENT-REQUIRED` header. The JSON body repeats `sku`, `price_eur` and `price_usdc`.
 2. Sign exactly the offered amount and retry the same request with `PAYMENT-SIGNATURE`. The payer wallet becomes the owner.
-3. Expect `200` with `song_id`, `status: queued`, `settlement_status: pending`, `amount_usdc` and `status_url`.
+3. Expect `200` with `song_id`, `status: queued`, `settlement_status`, `amount_usdc` and `status_url`.
 
-Nothing is charged yet: the payment is settled only when the song is finished. If the song finally fails, the authorization is never settled (or, if it already was, the USDC is refunded to the paying wallet). The authorization must still be valid when the song is finished: sign it with at least 3 hours of validity (`validBefore`). If it has expired by then, the payment cannot settle and the downloads stay locked.
+The payment is settled when the order is accepted, before the song is made: sign it with at least 10 minutes of validity (`validBefore`). `settlement_status: pending` means the payment has no confirmation yet; the song starts once it is confirmed. If the money is no longer in the wallet, the call returns `402` with `payment_settlement_failed` and nothing is charged. If the song cannot be finished, the full amount is refunded in USDC to the paying wallet.
 
 Sending the same `PAYMENT-SIGNATURE` again returns the same song with `replay: true`; it never creates a second one. Send one paid request per song: if a paid call times out, retry it with the same signature instead of signing a new payment.
 
@@ -153,7 +153,7 @@ Poll no more than about every 30 seconds.
 | `queued` | The order is recorded and waits for the studio |
 | `generating`, `preview_ready`, `aligning`, `assembling` | In progress: writing, singing, syncing the lyrics, building the keepsakes |
 | `completed` | Ready: download from `downloads` |
-| `failed`, `cancelled` | Stopped; `error` says why. Any payment is returned (x402 not settled or refunded, credits given back) |
+| `failed`, `cancelled` | Stopped; `error` says why. Any payment is returned (x402 refunded, or never taken; credits given back) |
 
 The response also has `title`, `lang`, `gift_token`, `selected_take_id`, `genre_id`, `take_b_genre_id` (set when Take B has a genre of its own), `payment_model`, `settlement_status` and `takes` (each with `id`, `take_index`, `style_variant` (`a`, or `b` for Take B and its revisions, which keep its genre), `status`, `duration_seconds` and, for a failed take, `error`).
 

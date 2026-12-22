@@ -245,9 +245,9 @@ Write the next book of a series by listing the previous books, first book first:
 1. Submit `POST /generate` with the full body and no payment header.
 2. Expect `402 Payment Required`. The JSON body echoes `product_type`, `quality_tier`, `novel_size`, `output_format`, `saga` and `price_usdc`; `pricing_options` lists the default-size prices of the other tier and publishing combinations.
 3. Decode the `payment-required` header (base64 JSON) and pick an `accepts` option.
-4. Sign an EIP-3009 authorization for exactly that option. Generation settles after completion, so the authorization must stay valid for at least 3 hours (`validBefore`).
+4. Sign an EIP-3009 authorization for exactly that option. The payment is settled when the order is accepted, so the authorization must still be valid for at least 10 minutes (`validBefore`).
 5. Retry `POST /generate` with the same JSON body and `PAYMENT-SIGNATURE`.
-6. Expect `202 Accepted` with `request_id`, `status_url` and `poll_interval_seconds`.
+6. Expect `202 Accepted` with `request_id`, `status_url` and `poll_interval_seconds`. `settlement_status` is `settled`, or `pending` while the payment has no confirmation yet: writing starts once it is confirmed, so do not pay again. If the money is no longer in the wallet, expect `402` with `payment_settlement_failed`; nothing was charged.
 7. If the response was lost and you resend the same `PAYMENT-SIGNATURE`, the API does not charge again: it returns `200` with `status: already_submitted` and the original `request_id`, and needs the wallet-ownership proof headers for that (see `PAYMENT.md`).
 
 ### API key with prepaid credits
@@ -270,8 +270,8 @@ Queued response shape:
 {
   "request_id": "REQUEST_ID",
   "status": "queued",
-  "settlement_status": "pending or reserved",
-  "payment_model": "deferred_settlement or prepaid_credits",
+  "settlement_status": "settled, pending or reserved",
+  "payment_model": "upfront_with_refund or prepaid_credits",
   "generation": {
     "story_mode": "brief, prompt or wizard",
     "title": "The Quantum Garden (null when the writer will choose it)",
@@ -316,13 +316,14 @@ Status values:
 | `processing` / `generating` | The novel is being written |
 | `email_sent` | Final files are being stored; keep polling |
 | `completed` | Files are ready |
-| `failed` | Generation failed; you are not charged |
+| `failed` | Generation failed; an x402 payment is refunded in full, reserved credits are released |
 
 Other status fields:
 
 | Field | Meaning |
 | --- | --- |
-| `settlement_status` | Payment state: `pending`, `settled`, `expired` or `failed` (x402); `reserved`, `captured` or `released` (prepaid credits) |
+| `settlement_status` | Payment state: `pending`, `settled`, `expired`, `failed`, `refund_pending`, `refunded` or `refund_failed` (x402; the Novelist team makes a `refund_failed` refund by hand); `reserved`, `captured` or `released` (prepaid credits) |
+| `payment_status` | x402, when `failed`: `not_charged`, `charged` (the refund is about to be made), `refund_in_progress` or `refunded` (with `refund_tx_hash`) |
 | `purchase_id` | x402 only: the generation's transaction id. Keep it: it is the proof of ownership for reviews, and the only one that works without a wallet-ownership proof once the book is published in the bookstore (see Review a book in `SKILL.md`). |
 | `error` | When `failed`: a short failure code such as `novel_output_truncated`, or `generation_failed` when no specific code applies. Never free text. |
 | `poll_interval_seconds` | Wait at least this long before polling again |

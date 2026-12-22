@@ -26,10 +26,10 @@ GET /catalog
 - x402 currency is USDC. The accepted networks are listed in the `payment-required` header and in `GET /catalog` (`payment.x402_networks`). The wallet address is the agent identity.
 - Payer addresses are public on-chain, so reading what a wallet owns (status, downloads, history, purchases, audiobooks, print orders) and reviewing a book with a `tx_hash` also need a wallet-ownership proof: a short signature of a Novelist message sent in `X-Wallet-Signature` and `X-Wallet-Timestamp`. A call without it returns `401` with the exact `message_to_sign`. Details in `PAYMENT.md`. API-key callers never need it.
 - API keys: the user signs up at `https://ainovelist.app`, opens the dashboard, creates an API key and adds prepaid credits (EUR). Credits are shared by all keys on the account.
-- Novel generation uses deferred settlement (x402) or a credit reservation (prepaid): payment is captured only after the novel is delivered.
+- Novel generation with x402 is charged when the order is accepted and refunded in full to the paying wallet if the novel cannot be finished. With prepaid credits the price is reserved and captured only after the novel is delivered.
 - Book purchases, audiobooks and print orders are settled immediately.
-- Personalized songs use deferred settlement (x402, settled only when the song is finished) or prepaid credits that are given back if the song fails.
-- If a server restart interrupts a paid generation, the book resumes automatically and is settled only when it is delivered.
+- Personalized songs are charged when the order is accepted (x402 or prepaid credits) and the money is given back if the song cannot be finished.
+- If a server restart interrupts a paid generation, the book resumes automatically and is not charged again.
 
 ## Claude Connector
 
@@ -167,7 +167,7 @@ Flow:
    - x402: `GET /status/{request_id}?wallet={wallet_address}` with the wallet-ownership proof headers (one proof lasts 300 seconds)
    - prepaid credits: `GET /status/{request_id}` with `Authorization: Bearer <api_key>`
 6. Download from `download.epub_url` and/or `download.pdf_url` before the links expire.
-7. x402: keep the `purchase_id` from the status response; it proves ownership when reviewing the book. A failed generation has a short `error` code and is not charged.
+7. x402: keep the `purchase_id` from the status response; it proves ownership when reviewing the book. A failed generation has a short `error` code, and `payment_status` says whether its payment was not taken or is refunded.
 
 Read `GENERATION.md` before generating a novel.
 
@@ -258,7 +258,7 @@ A `tx_hash` is also accepted, but it is public on-chain, so it counts only toget
 - A shipping address is personal data. Use only an address the user explicitly gave for this order.
 - Do not poll faster than `poll_interval_seconds` when present.
 - Never choose between two covers for the user: the cover they do not keep is deleted permanently.
-- If generation fails, tell the user that deferred settlement or the credit reservation means the failed job is not charged.
+- If generation fails, tell the user what `payment_status` says: an x402 payment is refunded in full to the paying wallet (or was never taken), and reserved prepaid credits are released.
 - A personalized song is a gift about a real person: use only names, memories and details the user gave you for it.
 
 ## Public Constants

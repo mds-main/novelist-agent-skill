@@ -162,13 +162,19 @@ The proof grants read access to what the wallet already owns. It cannot move fun
 | Operation | x402 | Prepaid credits |
 | --- | --- | --- |
 | Buy a bookstore novel (`GET /books/{id}/purchase`) | Settled immediately, then download URL | Spent immediately |
-| Generate a novel (`POST /generate`) | Deferred: settled only if generation succeeds. Sign with at least 3 hours of validity. | Reserved, captured only on success |
+| Generate a novel (`POST /generate`) | Settled when the order is accepted, before writing starts. The full amount is refunded in USDC to the paying wallet if the novel cannot be finished. Sign with at least 10 minutes of validity. | Reserved, captured only on success |
 | Order a printed copy (`POST /print/orders`) | Settled immediately (the job goes to the printer). Mainnet only. Refunded in USDC to the paying wallet if the printer rejects the job (automatic when `print.x402_auto_refunds` is `true` in the catalogue, otherwise by the Novelist team). | Spent immediately, refunded to the balance if the printer rejects the job |
 | Buy an audiobook (`POST /audiobooks/{book_id}`) | Settled immediately; narration then starts | Spent immediately |
-| Order a personalized song (`POST /songs`) | Deferred: settled only when the song is finished, never if it fails. Sign with at least 3 hours of validity. | Spent immediately, given back if the song fails |
+| Order a personalized song (`POST /songs`) | Settled when the order is accepted, before the song is made. The full amount is refunded in USDC to the paying wallet if the song cannot be finished. Sign with at least 10 minutes of validity. | Spent immediately, given back if the song fails |
 | Buy a new cover for a finished novel (`POST /books/{book_id}/cover-redo` with `"payment": "credits"`) | Not available | Spent immediately; given back if every attempt on it fails (see `COVER.md`) |
 
-If a server restart interrupts a paid generation, the book is resumed automatically and its payment is settled (or, if it finally fails, released) once it finishes.
+Novels and songs paid with x402 (`payment_model: upfront_with_refund` in the `402` body):
+
+- If the money is no longer in the wallet, the paid call returns `402` with `payment_settlement_failed`. Nothing was charged or produced: sign a new authorization to order again.
+- If the payment has no confirmation yet, the order is accepted with `settlement_status: pending`. The work starts once the payment is confirmed. Do not pay again; poll the status.
+- A failed order reports its money in `payment_status`: `not_charged`, `charged` (the refund is about to be made), `refund_in_progress` or `refunded` (with `refund_tx_hash`). A refund that cannot be sent automatically is made by the Novelist team.
+
+If a server restart interrupts a paid generation, the book is resumed automatically and is not charged again. If it finally fails, an x402 payment is refunded and reserved credits are released.
 
 ## Paid Endpoints
 
@@ -222,7 +228,7 @@ EPUB, PDF, audiobook and song download URLs are time-limited, bound to the payin
 - Never invent a price; the `payment-required` header is authoritative.
 - For prepaid calls, never retry without the same stable `Idempotency-Key`.
 - Never claim payment succeeded until the API returns success.
-- For a failed generation, tell the user that deferred settlement or the credit reservation means they are not charged.
+- For a failed generation, tell the user what `payment_status` says: an x402 payment is refunded in full to the paying wallet (or was never taken), and reserved prepaid credits are released.
 - Never pay for a print order with an address the user did not give you for that order.
 - Only sign the exact wallet-ownership proof text shown above (or `message_to_sign` from a Novelist `401`). It is not a payment; never sign anything else in its place.
 - Treat `X-Wallet-Signature` like a short-lived credential: never log it or put it in a URL.
