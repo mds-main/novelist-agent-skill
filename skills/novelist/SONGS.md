@@ -91,8 +91,8 @@ Do not put quoted lyrics from existing songs, famous lines or real artist and so
 With `source_book_id`, the song is about the story of something the buyer already has. `GET /catalog` lists the kinds of story a song can be about in `songs.companion_source_kinds`: `novel`, `comic` and `kids_story`.
 
 - API key: `source_book_id` can be
-  - a novel the account generated or bought;
-  - a comic or a children's story the account created or bought, once it is finished (`completed`).
+  - a novel, comic or children's story the account created, finished or still being made: the song can be ordered while the story is generated;
+  - a novel, comic or children's story the account bought in the bookstore.
 - x402: `source_book_id` can only be a novel the same wallet paid to generate (a new novel or a saga sequel), and that payment must have gone through (`settlement_status` `settled` or `immediate`). A bookstore novel the wallet bought does not count: wallet songs and wallet books have no account, and the gift page only shows the song made by the book's owner.
 - A song about a children's story is always written in kids safe mode, and its occasion is `kids_lullaby` (a lullaby) unless you send `occasion` yourself.
 - An id that is not a UUID returns `400 invalid_source_book_id`. A story the caller cannot use returns `403 book_not_owned`. With x402 the story is checked on the paid retry, before the song is recorded, so a refused song is never charged.
