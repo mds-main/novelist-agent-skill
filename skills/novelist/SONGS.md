@@ -21,7 +21,7 @@ To hear real examples before ordering, open `https://ainovelist.app/personalized
 ## What a Song Includes
 
 - An original song in the chosen language, built from the recipient's name, the memories and the feelings the user shares. Lyrics are written for the user when none are given.
-- Two studio takes, both in the song's style, or Take B in a second genre of your choice (`take_b_genre_id`). The API delivers the selected take (the first finished one until another is chosen). Choosing the other take and the free revisions are website features for the account that owns the song.
+- Two studio takes, both in the song's style, or Take B in a second genre of your choice (`take_b_genre_id`). The API delivers the selected take (the first finished one until another is chosen). Choosing the other take is a website feature for the account that owns the song. A finished song is final: its lyrics and music cannot be changed, so check the lyrics and names before paying.
 - Studio MP3 and lossless WAV, 1:1 cover art, a printable lyric poster PDF and a foldable QR gift card PDF.
 - A gift page at `https://ainovelist.app/gift/{gift_token}` to share with the recipient.
 
